@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "ghost" | "subtle" | "danger";
+type Variant = "primary" | "outline" | "ghost" | "subtle" | "danger";
 type Size = "sm" | "md" | "lg";
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -13,6 +13,8 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-primary-fg hover:bg-ink",
+  // Tertiary: reads as an action without competing with the filled primary.
+  outline: "bg-transparent text-ink border border-line hover:bg-ink/5 hover:border-ink/20",
   ghost: "bg-transparent text-ink hover:bg-ink/5",
   subtle: "bg-ink/[0.055] text-ink hover:bg-ink/10",
   danger: "bg-transparent text-[#B4453C] hover:bg-[#B4453C]/10",

@@ -132,7 +132,7 @@ export function ProjectDetail() {
           <Button variant="primary" onClick={startForProject}>
             <ClockIcon width={18} height={18} /> Start timer
           </Button>
-          <Button variant="subtle" onClick={() => setAddTime(true)}>
+          <Button variant="outline" onClick={() => setAddTime(true)}>
             <PlusIcon width={18} height={18} /> Add time
           </Button>
         </div>

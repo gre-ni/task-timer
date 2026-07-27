@@ -1,12 +1,25 @@
 from __future__ import annotations
 
-from datetime import datetime
-from typing import Literal, Optional
+from datetime import datetime, timezone
+from typing import Annotated, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
 
 Kind = Literal["stopwatch", "pomodoro"]
 Status = Literal["running", "paused", "completed"]
+
+
+def _stamp_utc(dt: datetime) -> datetime:
+    """Mark a stored timestamp as UTC.
+
+    Timestamps are persisted as naive UTC. Serialised without an offset they
+    are ambiguous, and JavaScript reads a bare "YYYY-MM-DDTHH:MM:SS" as *local*
+    time — so clients rendered every time shifted by their own UTC offset.
+    """
+    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt
+
+
+UtcDatetime = Annotated[datetime, AfterValidator(_stamp_utc)]
 
 
 # ----- Auth -----
@@ -19,7 +32,7 @@ class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     email: str
-    created_at: datetime
+    created_at: UtcDatetime
 
 
 class Token(BaseModel):
@@ -51,7 +64,7 @@ class ProjectOut(BaseModel):
     icon: str
     description: Optional[str]
     archived: bool
-    created_at: datetime
+    created_at: UtcDatetime
     total_seconds: int = 0
     session_count: int = 0
 
@@ -63,10 +76,10 @@ class SessionOut(BaseModel):
     project_id: Optional[int]
     kind: Kind
     status: Status
-    start_time: datetime
-    end_time: Optional[datetime]
+    start_time: UtcDatetime
+    end_time: Optional[UtcDatetime]
     note: Optional[str]
-    created_at: datetime
+    created_at: UtcDatetime
     elapsed_seconds: int
 
 

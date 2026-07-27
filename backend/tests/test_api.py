@@ -8,6 +8,35 @@ def test_meta_exposes_palette(client):
     assert body["auth_required"] is False
 
 
+def test_timestamps_are_serialised_as_utc(client):
+    """Bare timestamps are read as local time by JS, shifting every displayed
+    time by the client's offset — so the API must state the zone."""
+    from datetime import datetime, timedelta, timezone
+
+    pid = client.post("/projects", json={"name": "Zones"}).json()["id"]
+    session = client.post(
+        "/sessions", json={"project_id": pid, "duration_seconds": 600}
+    ).json()
+
+    for field in ("start_time", "end_time", "created_at"):
+        value = session[field]
+        assert value.endswith("Z") or "+00:00" in value, f"{field} lacks a zone: {value}"
+        assert datetime.fromisoformat(value).tzinfo is not None
+
+    # An offset-aware start time is stored as the same instant, not the same
+    # wall-clock reading.
+    aware = datetime(2026, 7, 27, 22, 14, tzinfo=timezone(timedelta(hours=2)))
+    created = client.post(
+        "/sessions",
+        json={
+            "project_id": pid,
+            "duration_seconds": 60,
+            "start_time": aware.isoformat(),
+        },
+    ).json()
+    assert datetime.fromisoformat(created["start_time"]) == aware
+
+
 def test_project_icon_defaults_and_validation(client):
     # Omitted icon falls back to the default rather than null.
     plain = client.post("/projects", json={"name": "No icon"}).json()

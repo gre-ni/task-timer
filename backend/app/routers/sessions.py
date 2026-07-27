@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session as DBSession
 
 from ..database import get_db
 from ..deps import get_current_user
-from ..models import Project, Session, User, utcnow
+from ..models import Project, Session, User, to_naive_utc, utcnow
 from ..schemas import SessionManualCreate, SessionOut, SessionUpdate
 
 router = APIRouter(tags=["sessions"])
@@ -56,8 +56,8 @@ def create_manual_session(
     user: User = Depends(get_current_user),
 ):
     _check_project(db, user, payload.project_id)
-    start = payload.start_time or (
-        utcnow() - timedelta(seconds=payload.duration_seconds)
+    start = to_naive_utc(
+        payload.start_time or (utcnow() - timedelta(seconds=payload.duration_seconds))
     )
     session = Session(
         user_id=user.id,
@@ -99,7 +99,7 @@ def update_session(
         session.project_id = payload.project_id
 
     if payload.start_time is not None:
-        session.start_time = payload.start_time
+        session.start_time = to_naive_utc(payload.start_time)
     if payload.note is not None:
         session.note = payload.note or None
     if payload.duration_seconds is not None:

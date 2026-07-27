@@ -24,6 +24,17 @@ body,
   height: 100%;
 }
 
+/* Always reserve the scrollbar gutter. Without this, expanding a session day
+   group tips the page into overflow, the scrollbar appears, and every centred
+   layout jumps sideways by half its width.
+   `overflow-y: scroll` rather than `scrollbar-gutter: stable` because Chromium
+   ignores the gutter property once ::-webkit-scrollbar sets a custom width,
+   which we do below. */
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   background: var(--canvas);

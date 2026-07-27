@@ -38,3 +38,4 @@ htmlcov/
 
 # Agent worktrees / scratch
 .claude/worktrees/
+CLAUDE.md

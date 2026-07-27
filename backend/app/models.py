@@ -12,6 +12,17 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def to_naive_utc(dt: datetime) -> datetime:
+    """Normalise an inbound datetime to the naive-UTC form the DB stores.
+
+    A client may send an offset-aware time ("…T22:14:00+02:00"); persisting its
+    wall-clock part verbatim would silently record the wrong instant.
+    """
+    if dt.tzinfo is None:
+        return dt
+    return dt.astimezone(timezone.utc).replace(tzinfo=None)
+
+
 def _aware(dt: datetime | None) -> datetime | None:
     """SQLite drops tzinfo on round-trip; treat naive stored values as UTC."""
     if dt is None:
