@@ -5,7 +5,7 @@ import { useMeta, useProjects, useStartTimer } from "../api/hooks";
 import type { Project } from "../api/types";
 import { Button } from "../components/Button";
 import { Chip } from "../components/Chip";
-import { ColorDot } from "../components/ColorDot";
+import { projectIcon } from "../components/projectIcons";
 import { BackIcon, ClockIcon, PlusIcon, SearchIcon } from "../components/Icons";
 import { ProjectFormModal } from "../components/ProjectFormModal";
 import { usePomodoro } from "../store/pomodoro";
@@ -130,13 +130,17 @@ export function StartTimer() {
         </div>
 
         <div className="space-y-2 max-h-[46vh] overflow-auto pr-1">
-          {filtered.map((p) => (
+          {filtered.map((p) => {
+            const Glyph = projectIcon(p.icon);
+            const ps = swatch(p.color);
+            return (
             <button
               key={p.id}
               onClick={() => setChosen({ project: p })}
-              className="w-full flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 hover:shadow-soft transition-all text-left"
+              className="w-full flex items-center gap-3 rounded-xl border border-line px-4 py-3 hover:shadow-soft transition-all text-left"
+              style={{ background: ps.tint }}
             >
-              <ColorDot color={p.color} size={12} />
+              <Glyph width={18} height={18} style={{ color: ps.text }} />
               <span className="flex-1 min-w-0 truncate font-medium">
                 {p.name}
               </span>
@@ -144,7 +148,8 @@ export function StartTimer() {
                 {formatTotal(p.total_seconds)}
               </span>
             </button>
-          ))}
+            );
+          })}
           <button
             onClick={() => setShowNew(true)}
             className="w-full flex items-center gap-3 rounded-xl border border-dashed border-line px-4 py-3 text-muted hover:text-ink hover:border-ink/20 transition-colors"

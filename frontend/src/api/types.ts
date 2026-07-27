@@ -6,6 +6,7 @@ export interface Project {
   id: number;
   name: string;
   color: string;
+  icon: string;
   description: string | null;
   archived: boolean;
   created_at: string;
@@ -27,6 +28,7 @@ export interface Session {
 
 export interface Meta {
   palette: { key: string; label: string; hex: string }[];
+  icons: { key: string; label: string }[];
   pomodoro_defaults: {
     work_minutes: number;
     short_break_minutes: number;

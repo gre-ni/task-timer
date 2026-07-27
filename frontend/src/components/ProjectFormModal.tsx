@@ -5,7 +5,9 @@ import type { Project } from "../api/types";
 import { Button } from "./Button";
 import { ColorPicker } from "./ColorPicker";
 import { Field, TextArea, TextInput } from "./Field";
+import { IconPicker } from "./IconPicker";
 import { Modal } from "./Modal";
+import { DEFAULT_ICON_KEY } from "./projectIcons";
 
 export function ProjectFormModal({
   open,
@@ -18,12 +20,14 @@ export function ProjectFormModal({
 }) {
   const [name, setName] = useState("");
   const [color, setColor] = useState("sky");
+  const [icon, setIcon] = useState(DEFAULT_ICON_KEY);
   const [description, setDescription] = useState("");
   const create = useCreateProject();
 
   const reset = () => {
     setName("");
     setColor("sky");
+    setIcon(DEFAULT_ICON_KEY);
     setDescription("");
     create.reset();
   };
@@ -39,6 +43,7 @@ export function ProjectFormModal({
     const project = await create.mutateAsync({
       name: name.trim(),
       color,
+      icon,
       description: description.trim() || null,
     });
     onCreated?.(project);
@@ -59,6 +64,9 @@ export function ProjectFormModal({
         </Field>
         <Field label="Colour">
           <ColorPicker value={color} onChange={setColor} />
+        </Field>
+        <Field label="Icon">
+          <IconPicker value={icon} color={color} onChange={setIcon} />
         </Field>
         <Field label="Description (optional)">
           <TextArea

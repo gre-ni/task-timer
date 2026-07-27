@@ -16,6 +16,7 @@ import { DurationModal } from "../components/DurationModal";
 import { EditProjectModal } from "../components/EditProjectModal";
 import { BackIcon, ClockIcon, EditIcon, PlusIcon, TrashIcon } from "../components/Icons";
 import { SessionRow } from "../components/SessionRow";
+import { projectIcon } from "../components/projectIcons";
 import { swatch } from "../theme/palette";
 import { formatTotal } from "../utils/time";
 
@@ -41,6 +42,7 @@ export function ProjectDetail() {
   }
 
   const s = swatch(project.color);
+  const Glyph = projectIcon(project.icon);
 
   async function startForProject() {
     await startTimer.mutateAsync({ project_id: projectId, kind: "stopwatch" });
@@ -70,10 +72,7 @@ export function ProjectDetail() {
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
-              <span
-                className="h-3.5 w-3.5 rounded-full"
-                style={{ backgroundColor: s.dot }}
-              />
+              <Glyph width={24} height={24} style={{ color: s.text }} />
               <h1 className="text-2xl font-semibold tracking-tight truncate">
                 {project.name}
               </h1>

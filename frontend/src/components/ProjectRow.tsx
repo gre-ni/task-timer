@@ -2,11 +2,13 @@ import { Link } from "react-router-dom";
 
 import type { Project } from "../api/types";
 import { ClockIcon, SessionsIcon } from "./Icons";
+import { projectIcon } from "./projectIcons";
 import { swatch } from "../theme/palette";
 import { formatTotal } from "../utils/time";
 
 export function ProjectRow({ project }: { project: Project }) {
   const s = swatch(project.color);
+  const Glyph = projectIcon(project.icon);
   return (
     <Link
       to={`/projects/${project.id}`}
@@ -15,9 +17,11 @@ export function ProjectRow({ project }: { project: Project }) {
     >
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2.5">
-          <span
-            className="h-3.5 w-3.5 rounded-full shrink-0"
-            style={{ backgroundColor: s.dot }}
+          <Glyph
+            width={18}
+            height={18}
+            className="shrink-0"
+            style={{ color: s.text }}
           />
           <span className="font-medium truncate">{project.name}</span>
         </div>

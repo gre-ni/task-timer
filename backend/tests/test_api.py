@@ -3,8 +3,28 @@ def test_meta_exposes_palette(client):
     assert r.status_code == 200
     body = r.json()
     assert any(c["key"] == "sky" for c in body["palette"])
+    assert any(i["key"] == "folder" for i in body["icons"])
     assert body["pomodoro_defaults"]["work_minutes"] == 25
     assert body["auth_required"] is False
+
+
+def test_project_icon_defaults_and_validation(client):
+    # Omitted icon falls back to the default rather than null.
+    plain = client.post("/projects", json={"name": "No icon"}).json()
+    assert plain["icon"] == "folder"
+
+    # A curated key is stored as given.
+    chosen = client.post("/projects", json={"name": "Climb", "icon": "outdoors"}).json()
+    assert chosen["icon"] == "outdoors"
+
+    # An unknown key is rejected back to the default, never persisted.
+    bogus = client.post("/projects", json={"name": "Bogus", "icon": "not-an-icon"}).json()
+    assert bogus["icon"] == "folder"
+
+    # Updates accept curated keys and ignore junk.
+    pid = chosen["id"]
+    assert client.patch(f"/projects/{pid}", json={"icon": "music"}).json()["icon"] == "music"
+    assert client.patch(f"/projects/{pid}", json={"icon": "nope"}).json()["icon"] == "music"
 
 
 def test_project_crud_and_totals(client):

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session as DBSession
 
-from ..constants import PALETTE_KEYS
+from ..constants import DEFAULT_ICON, ICON_KEYS, PALETTE_KEYS
 from ..database import get_db
 from ..deps import get_current_user
 from ..models import Project, Session, User, utcnow
@@ -36,6 +36,7 @@ def _serialize(p: Project, totals: dict[int, tuple[int, int]]) -> ProjectOut:
         id=p.id,
         name=p.name,
         color=p.color,
+        icon=p.icon or DEFAULT_ICON,
         description=p.description,
         archived=p.archived,
         created_at=p.created_at,
@@ -85,10 +86,12 @@ def create_project(
     user: User = Depends(get_current_user),
 ):
     color = payload.color if payload.color in PALETTE_KEYS else "sky"
+    icon = payload.icon if payload.icon in ICON_KEYS else DEFAULT_ICON
     project = Project(
         user_id=user.id,
         name=payload.name.strip(),
         color=color,
+        icon=icon,
         description=(payload.description or None),
     )
     db.add(project)
@@ -126,6 +129,8 @@ def update_project(
         project.name = payload.name.strip()
     if payload.color is not None and payload.color in PALETTE_KEYS:
         project.color = payload.color
+    if payload.icon is not None and payload.icon in ICON_KEYS:
+        project.icon = payload.icon
     if payload.description is not None:
         project.description = payload.description or None
     if payload.archived is not None:

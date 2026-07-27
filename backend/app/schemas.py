@@ -31,12 +31,14 @@ class Token(BaseModel):
 class ProjectCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     color: str = "sky"
+    icon: Optional[str] = None
     description: Optional[str] = Field(default=None, max_length=280)
 
 
 class ProjectUpdate(BaseModel):
     name: Optional[str] = Field(default=None, min_length=1, max_length=120)
     color: Optional[str] = None
+    icon: Optional[str] = None
     description: Optional[str] = Field(default=None, max_length=280)
     archived: Optional[bool] = None
 
@@ -46,6 +48,7 @@ class ProjectOut(BaseModel):
     id: int
     name: str
     color: str
+    icon: str
     description: Optional[str]
     archived: bool
     created_at: datetime
@@ -99,7 +102,13 @@ class PaletteColor(BaseModel):
     hex: str
 
 
+class ProjectIcon(BaseModel):
+    key: str
+    label: str
+
+
 class MetaOut(BaseModel):
     palette: list[PaletteColor]
+    icons: list[ProjectIcon]
     pomodoro_defaults: dict
     auth_required: bool

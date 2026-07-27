@@ -27,9 +27,10 @@ import {
   RiTimeLine,
 } from "@remixicon/react";
 
-type IconProps = SVGProps<SVGSVGElement>;
+export type IconProps = SVGProps<SVGSVGElement>;
+export type Icon = (props: IconProps) => JSX.Element;
 
-function makeIcon(remixIcon: unknown, displayName: string) {
+export function makeIcon(remixIcon: unknown, displayName: string) {
   const Base = remixIcon as ComponentType<IconProps>;
   const Icon = ({ width = 20, height, ...rest }: IconProps) => (
     <Base width={width} height={height ?? width} {...rest} />

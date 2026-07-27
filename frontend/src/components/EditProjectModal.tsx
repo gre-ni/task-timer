@@ -5,6 +5,7 @@ import type { Project } from "../api/types";
 import { Button } from "./Button";
 import { ColorPicker } from "./ColorPicker";
 import { Field, TextArea, TextInput } from "./Field";
+import { IconPicker } from "./IconPicker";
 import { Modal } from "./Modal";
 
 export function EditProjectModal({
@@ -18,6 +19,7 @@ export function EditProjectModal({
 }) {
   const [name, setName] = useState(project.name);
   const [color, setColor] = useState(project.color);
+  const [icon, setIcon] = useState(project.icon);
   const [description, setDescription] = useState(project.description ?? "");
   const update = useUpdateProject(project.id);
 
@@ -27,6 +29,7 @@ export function EditProjectModal({
     await update.mutateAsync({
       name: name.trim(),
       color,
+      icon,
       description: description.trim() || null,
     });
     onClose();
@@ -44,6 +47,9 @@ export function EditProjectModal({
         </Field>
         <Field label="Colour">
           <ColorPicker value={color} onChange={setColor} />
+        </Field>
+        <Field label="Icon">
+          <IconPicker value={icon} color={color} onChange={setIcon} />
         </Field>
         <Field label="Description">
           <TextArea

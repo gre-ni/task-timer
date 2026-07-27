@@ -31,3 +31,10 @@ dist-ssr/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Local DB backups
+*.db.bak
+*.bak
+
+# Agent worktrees / scratch
+.claude/worktrees/

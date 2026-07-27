@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 
 export function Modal({
   open,
@@ -20,7 +21,11 @@ export function Modal({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  return (
+  // Portalled to <body>: the app shell's fade-in animation leaves a transform
+  // on <main>, and any transformed ancestor becomes the containing block for
+  // position:fixed — which would size this overlay to the content, not the
+  // viewport, and push tall modals off screen.
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -33,8 +38,10 @@ export function Modal({
             className="absolute inset-0 bg-ink/20 backdrop-blur-[2px]"
             onClick={onClose}
           />
+          {/* Tall content (the icon grid) scrolls inside the panel rather than
+              overflowing the viewport, which would strand the form buttons. */}
           <motion.div
-            className="relative w-full max-w-md rounded-2xl bg-surface shadow-lift border border-line p-6"
+            className="relative w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl bg-surface shadow-lift border border-line p-6"
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: 6 }}
@@ -47,6 +54,7 @@ export function Modal({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

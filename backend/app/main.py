@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .database import Base, engine
+from .database import Base, engine, ensure_schema
 from .routers import auth, meta, projects, sessions, timer
 
 settings = get_settings()
@@ -10,6 +10,7 @@ settings = get_settings()
 # Pass 1 uses create_all for a frictionless local SQLite dev DB.
 # (Swap to Alembic migrations when the schema needs to evolve in prod.)
 Base.metadata.create_all(bind=engine)
+ensure_schema()
 
 app = FastAPI(title="Task Timer API", version="0.1.0")
 

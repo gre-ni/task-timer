@@ -43,6 +43,7 @@ export function useCreateProject() {
     mutationFn: (body: {
       name: string;
       color: string;
+      icon?: string;
       description?: string | null;
     }) => api.post<Project>("/projects", body),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["projects"] }),
@@ -52,7 +53,9 @@ export function useCreateProject() {
 export function useUpdateProject(id: number) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: Partial<Pick<Project, "name" | "color" | "description" | "archived">>) =>
+    mutationFn: (
+      body: Partial<Pick<Project, "name" | "color" | "icon" | "description" | "archived">>
+    ) =>
       api.patch<Project>(`/projects/${id}`, body),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["projects"] });
