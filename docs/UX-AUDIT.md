@@ -61,14 +61,18 @@ Beneath those, there is a consistent accessibility floor problem: **11 of the ap
 - [adidas Running (iOS)](https://mobbin.com/screens/9d27ac65-a9fa-4bad-98e6-3b48462e1337) — a flame + `1 week / 5 activities / current streak`, then a goal ring.
 - [Open (iOS)](https://mobbin.com/screens/a9a3f387-4d20-410c-9f06-3f3bb2b90552) — a 7-day strip with `2 DAY STREAK / 1 WEEK STREAK` and `MINUTES PRACTICED` — the closest analogue to time-based (not count-based) accumulation.
 
+> **Platform note.** The competitor screens above are iOS, where this pattern is most mature — but Hours is **desktop-first web with mobile responsiveness**, and the desktop form is materially different. Those references establish *what to show*; the section below establishes *how to lay it out at 1440px*. The web dashboard genre is covered separately in **D6**, because it is a monoculture and worth avoiding rather than copying.
+
 **Instruction:**
-1. Add a **`/stats` route** and a fourth surface in the app. Minimum viable version, in priority order:
-   - A **7-day bar chart** of daily totals at the top of `ProjectDirectory`, above the search row. Bars use `--ink` at 90%; today's bar gets the project-agnostic accent. Label the y-max only.
-   - A **"this week" total** beside the lifetime total: `12h 30m this week · 340h all time`.
-   - A **current streak** in days-with-any-session, plus longest streak.
-2. On `ProjectDetail`, replace the bare `formatTotal` line with a **sparkline of the last 12 weeks** for that project plus `total · this month · best week`.
-3. Group the session list by **day, with a per-day subtotal on the right**, exactly as [Toggl Track iOS](https://mobbin.com/screens/e2898c81-c881-4ea0-9ed3-5c38c11fd99d) does (`Today 3:54:58`, `Yesterday 5:39:40`). This alone converts a flat log into a sense of accumulation and costs ~20 lines.
-4. Do **not** add a completion percentage or a goal the user can fail. The product's whole differentiation is that effort counts even when nothing is finished — a goal ring would betray that. Streaks and totals only.
+1. Add a **`/stats` route** as a first-class surface in the sidebar (A10). Desktop-first layout, not a stacked mobile column:
+   - **A contribution grid as the hero** — 53 columns × 7 rows of days, cell opacity scaled to that day's total. This is the single best accumulation form for Hours and it is **desktop-native**: it needs ~740px of width to breathe, which you have and a phone doesn't. It shows a full year at a glance, it makes streaks self-evident without computing them, and it rewards *consistency* rather than *completion* — exactly the product's thesis. Below `lg:`, degrade to a horizontally scrolling 12-week window, or fall back to the 7-day bar strip.
+   - **A stat row above it**, three or four up: `THIS WEEK · THIS MONTH · ALL TIME · CURRENT STREAK`. Small-caps labels, large tabular figures (see D3).
+   - **Per-project breakdown beside it**, not beneath — at 1440px you have room for a two-column split that mobile forces into a stack. Ranked bars, longest first.
+2. Put a **7-day bar strip in the sidebar or directory header** so a slice of this is visible without navigating.
+3. On `ProjectDetail`, replace the bare `formatTotal` line with a **12-week sparkline** for that project plus `total · this month · best week`.
+4. Group the session list by **day with a per-day subtotal right-aligned**, as [Toggl Track](https://mobbin.com/screens/e2898c81-c881-4ea0-9ed3-5c38c11fd99d) does (`Today 3:54:58`). ~20 lines, and it converts a flat log into felt accumulation.
+5. **Use hover.** You are on desktop: every chart gets a crosshair and a readout on hover. [Tonal's](https://mobbin.com/screens/7b996db9-f556-4656-aea3-ac8e76be62aa) static `BEST MONTH` callout becomes a live tooltip. This is free differentiation from the iOS references, which can't do it.
+6. Do **not** add a completion percentage or a goal the user can fail. The differentiation is that effort counts even when nothing is finished — a goal ring would betray that. Streaks and totals only.
 
 ---
 
@@ -712,9 +716,17 @@ The premise: **Hours is a record, not a dashboard.** A practice journal, a logbo
 - **Grain.** A 2–3% noise overlay on the canvas. One inline SVG `feTurbulence`, no asset, and it's the difference between "off-white hex" and "paper".
 - **Tabular figures everywhere**, aligned in columns. `.tnum` exists; use it structurally, not incidentally.
 
-**References:** [Tonal](https://mobbin.com/screens/7b996db9-f556-4656-aea3-ac8e76be62aa) — `6,613 LBS` huge and tight over `TOTAL VOLUME` in small caps, `HISTORY` / `STATS` as section rules, one accent colour and nothing else. [HODINKEE](https://mobbin.com/screens/2e0b1867-af36-4d58-87fc-c03b48514733) — a real three-line drop cap, serif body, generous measure; the "considered and slow" register that fits accumulated effort exactly. [Tolan](https://mobbin.com/screens/d8e3ba51-2e42-4d98-b587-53b051d15380) — warm brown serif display on cream with a short rule beneath; closest thing to Hours' existing palette with actual typographic personality. [Gawq](https://mobbin.com/screens/099c8bd2-7ddb-4ea6-b441-5b2ce0e09349) — cream canvas, sectioned stats, restrained bars.
+**References — web:** [Claude's artifact preview](https://mobbin.com/screens/6c708830-a3e3-46ca-8acd-bf41b5d68ede) is the closest thing to this direction executed on web, and it's worth studying closely: warm cream canvas, serif display with an italic accent word, and — the part that matters — a **small-caps stat row** (`42 SHIPPED PRODUCTS · 7 YRS IN BUSINESS · 11`) sitting on a hairline. That is precisely the ledger stat treatment at desktop scale. [Substack's reader](https://mobbin.com/screens/ead3cbe7-4562-452b-a96c-69c20066bae7) for serif body at a generous desktop measure. [Craft](https://mobbin.com/screens/53d51ea2-70da-46b4-b43a-33530814fb5a) for serif inside a working tool rather than a marketing page.
 
-**Risk, stated plainly:** cream + serif + grain is itself congealing into a genre (the warm-editorial AI-startup look — Tolan, [Ahead](https://mobbin.com/screens/303a5289-e1a1-4563-a977-b647717a0e9d)). What keeps this from trading one generic for another is the **ledger specificity** — tabular alignment, rules, small-caps metadata, columnar data. That part is rare. Lean on it; don't lean on the serif alone.
+**References — iOS, for the stat treatment only:** [Tonal](https://mobbin.com/screens/7b996db9-f556-4656-aea3-ac8e76be62aa) — `6,613 LBS` huge and tight over `TOTAL VOLUME` in small caps, `HISTORY` / `STATS` as section rules, one accent and nothing else. [HODINKEE](https://mobbin.com/screens/2e0b1867-af36-4d58-87fc-c03b48514733) — three-line drop cap, serif body; the "considered and slow" register that fits accumulated effort. [Tolan](https://mobbin.com/screens/d8e3ba51-2e42-4d98-b587-53b051d15380) — your palette with actual typographic personality. Take the *treatment* from these, not the layout.
+
+**Risk — and it is sharper on web than I first wrote.** Warm cream + Playfair-ish serif has become the **default output of AI site builders**. [Lovable generates it unprompted](https://mobbin.com/screens/eeba753a-7cf5-454a-b439-de2ad48f4147) ("Crafting digital *experiences* that resonate", cream ground, sage accent); [Manus sets `"Playfair Display", serif`](https://mobbin.com/screens/2047908b-d839-4ef6-999a-d22ad95eeb8d) as a default in its font picker. On mobile this look still reads as considered; on web in 2026 it is at genuine risk of reading as *generated*.
+
+Two ways through, and you should pick one deliberately:
+- **Lean hard on the ledger specificity** — tabular alignment, hairline rules, small-caps metadata, columnar data, real optical sizing. That is what none of the generated work does, because it's structural rather than decorative. A serif alone will not save it.
+- **Avoid the obvious faces.** Playfair, Cormorant and Lora are the tells. A transitional or a text-first serif with strong figures (Fraunces at low WONK, Newsreader, Signifier, GT Alpina) reads as chosen rather than defaulted.
+
+If neither feels safe, Direction B is the honest answer.
 
 ### Direction B — Swiss / editorial grid
 
@@ -767,6 +779,22 @@ Because it's the *same* object at three scales, the app gains a visual system ra
 8. **Dark mode is a genuine opportunity here** and is currently absent. A ledger direction in warm dark (`#16140F` ground, cream ink) is strong, and the timer screen's full-bleed tint is where it would pay off most.
 
 **Sequencing:** D4 (signature mark) → D3 (type) → D5.1–5.5 (material) → D5.6 (motion). Do this **after** Phase 3's sidebar lands — the shell determines the canvas the art direction sits on, and doing it first means redoing it.
+
+## D6. What the web dashboard default looks like — and why to avoid it
+
+Worth looking at directly, because this is the genre Hours will be read against on desktop, and it is far more homogeneous than the iOS equivalent:
+
+[Vercel](https://mobbin.com/screens/f58e584d-9481-4125-961f-b08bde53529b) · [Mixpanel](https://mobbin.com/screens/8fbb9196-5ab9-4025-a52b-8435ae3fb8e8) · [X Analytics](https://mobbin.com/screens/3e77ebad-1450-458e-b0f9-9a2c7d54de37) · [Squarespace](https://mobbin.com/screens/59de6dfc-78d1-420b-b8fb-9f457e58a29d) · [Exa](https://mobbin.com/screens/2d2995a2-afd8-4390-a697-75d0f44bf80f) · [Typefully](https://mobbin.com/screens/31d1076c-24c3-4995-b2da-930721377467) · [Substack](https://mobbin.com/screens/0ced5349-eb57-4138-ac91-72335d8e660c)
+
+Seven products, one design: white card, 1px grey border, faint horizontal gridlines, saturated blue or orange bars, a `Last 7 days ⌄` in the top right, a small metric label with a green/red delta. Not one of them gives the number any typographic weight — the headline metric is routinely set smaller than the section heading above it.
+
+**This is good news.** The desktop baseline is a monoculture, which makes differentiation cheaper here than on mobile. Three moves separate Hours from all seven at once, and none is expensive:
+
+1. **Give the number the weight.** `340h` set at 72–96px in the display face, with `ALL TIME` beneath it in 11px small caps. Every reference above does the exact opposite.
+2. **Hairlines and whitespace instead of cards.** The card-with-border is the genre's signature; dropping it is instantly legible as a choice. Sections separated by rules and space, as in [Claude's stat row](https://mobbin.com/screens/6c708830-a3e3-46ca-8acd-bf41b5d68ede).
+3. **Ink, not brand blue.** Bars in `--ink` at varying opacity against the cream, with the pastel tags as the *only* colour on the page. The genre's default saturated-blue bar is the loudest generic tell in it.
+
+**Corollary for the chart library:** do not ship Recharts or Chart.js defaults — their default axis, gridline, and tooltip styling *is* the look above. For a bar strip, a contribution grid and a sparkline you need no library at all; they're divs and an SVG `path`. Hand-roll them and keep full control of the type.
 
 ---
 
