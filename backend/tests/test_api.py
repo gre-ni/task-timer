@@ -1,0 +1,85 @@
+def test_meta_exposes_palette(client):
+    r = client.get("/meta")
+    assert r.status_code == 200
+    body = r.json()
+    assert any(c["key"] == "sky" for c in body["palette"])
+    assert body["pomodoro_defaults"]["work_minutes"] == 25
+    assert body["auth_required"] is False
+
+
+def test_project_crud_and_totals(client):
+    r = client.post("/projects", json={"name": "Novel", "color": "rose"})
+    assert r.status_code == 201
+    pid = r.json()["id"]
+    assert r.json()["total_seconds"] == 0
+
+    # manual add time
+    r = client.post(
+        "/sessions", json={"project_id": pid, "duration_seconds": 3600}
+    )
+    assert r.status_code == 201
+
+    r = client.get(f"/projects/{pid}")
+    assert r.json()["total_seconds"] == 3600
+    assert r.json()["session_count"] == 1
+
+
+def test_search_and_sort(client):
+    client.post("/projects", json={"name": "Zebra", "color": "sky"})
+    client.post("/projects", json={"name": "Apple", "color": "rose"})
+
+    r = client.get("/projects", params={"sort": "alpha"})
+    names = [p["name"] for p in r.json()]
+    assert names == ["Apple", "Zebra"]
+
+    r = client.get("/projects", params={"q": "app"})
+    assert [p["name"] for p in r.json()] == ["Apple"]
+
+
+def test_timer_start_pause_resume_stop(client):
+    pid = client.post("/projects", json={"name": "Deep Work"}).json()["id"]
+
+    started = client.post("/timer/start", json={"project_id": pid, "kind": "stopwatch"})
+    assert started.status_code == 201
+    sid = started.json()["id"]
+    assert started.json()["status"] == "running"
+
+    assert client.post(f"/timer/{sid}/pause").json()["status"] == "paused"
+    assert client.post(f"/timer/{sid}/resume").json()["status"] == "running"
+
+    stopped = client.post(f"/timer/{sid}/stop")
+    assert stopped.json()["status"] == "completed"
+    assert stopped.json()["end_time"] is not None
+
+
+def test_active_session_restore(client):
+    started = client.post("/timer/start", json={"kind": "stopwatch"})
+    sid = started.json()["id"]
+
+    active = client.get("/timer/active")
+    assert active.json()["id"] == sid
+
+    client.post(f"/timer/{sid}/stop")
+    assert client.get("/timer/active").json() is None
+
+
+def test_starting_new_timer_stops_previous(client):
+    first = client.post("/timer/start", json={"kind": "stopwatch"}).json()["id"]
+    second = client.post("/timer/start", json={"kind": "stopwatch"}).json()["id"]
+    assert first != second
+
+    active = client.get("/timer/active").json()
+    assert active["id"] == second
+
+
+def test_session_edit_and_delete(client):
+    pid = client.post("/projects", json={"name": "Edit Me"}).json()["id"]
+    sid = client.post(
+        "/sessions", json={"project_id": pid, "duration_seconds": 600}
+    ).json()["id"]
+
+    r = client.patch(f"/sessions/{sid}", json={"duration_seconds": 1200})
+    assert r.json()["elapsed_seconds"] == 1200
+
+    assert client.delete(f"/sessions/{sid}").status_code == 204
+    assert client.get(f"/projects/{pid}").json()["total_seconds"] == 0
