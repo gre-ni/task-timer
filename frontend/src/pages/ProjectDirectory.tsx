@@ -72,6 +72,7 @@ export function ProjectDirectory() {
           onClick={() => setShowNew(true)}
           className="shrink-0"
           title="New project"
+          aria-label="New project"
         >
           <PlusIcon width={18} height={18} />
           <span className="hidden sm:inline">New</span>

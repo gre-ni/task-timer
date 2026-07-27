@@ -115,6 +115,7 @@ export function ProjectDetail() {
               onClick={() => setEditProject(true)}
               className="p-2.5 rounded-xl text-ink/60 hover:bg-ink/5 hover:text-ink transition-colors"
               title="Edit project"
+              aria-label="Edit project"
             >
               <EditIcon width={18} height={18} />
             </button>
@@ -122,6 +123,7 @@ export function ProjectDetail() {
               onClick={removeProject}
               className="p-2.5 rounded-xl text-ink/60 hover:bg-[#B4453C]/10 hover:text-[#B4453C] transition-colors"
               title="Delete project"
+              aria-label="Delete project"
             >
               <TrashIcon width={18} height={18} />
             </button>

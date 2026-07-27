@@ -6,10 +6,13 @@
   --canvas: #fbfaf8;
   --surface: #ffffff;
   --raised: #ffffff;
-  --line: #eceae4;
-  --ink: #1f1c19;
-  --muted: #8b857c;
-  --faint: #b7b2a9;
+  /* Contrast against --canvas is stated for each; WCAG 2.2 wants 4.5:1 for
+     text and 3:1 for control boundaries and meaningful graphics. */
+  --line: #d9d5cc; /* 1.4:1  — decorative dividers and card edges only */
+  --line-strong: #8b857c; /* 3.5:1  — actual control boundaries */
+  --ink: #1f1c19; /* 16.3:1 */
+  --muted: #5e5953; /* 6.6:1  — secondary text */
+  --faint: #77726a; /* 4.6:1  — tertiary text, still readable */
   --primary: #232019;
   --primary-fg: #fbfaf8;
 }
@@ -43,6 +46,14 @@ body {
     Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* One focus indicator for the whole app. Previously three different
+   near-invisible values (1.35:1–1.70:1) and most raw <button>s had none. */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: inherit;
 }
 
 /* Tabular figures so the ticking clock doesn't shift width. */

@@ -131,12 +131,13 @@ export function PomodoroView() {
       <div className="relative z-10 flex items-center justify-between px-5 h-16">
         <button
           onClick={() => navigate("/")}
-          className="inline-flex items-center gap-1.5 text-ink/50 hover:text-ink text-sm rounded-full px-2 py-1"
+          className="inline-flex items-center gap-1.5 text-ink/70 hover:text-ink text-sm rounded-full px-2 py-1"
           title="Minimise (keeps running)"
+          aria-label="Minimise (keeps running)"
         >
           <ChevronDown width={20} height={20} /> Minimise
         </button>
-        <span className="text-ink/40 text-[13px] uppercase tracking-wide">
+        <span className="text-ink/70 text-[13px] uppercase tracking-wide">
           Pomodoro
         </span>
       </div>
@@ -174,7 +175,7 @@ export function PomodoroView() {
           ))}
         </div>
 
-        {paused && <div className="text-ink/45 text-sm mt-4">Paused</div>}
+        {paused && <div className="text-ink/70 text-sm mt-4">Paused</div>}
 
         <div className="flex items-center gap-4 mt-10">
           <button
@@ -196,6 +197,7 @@ export function PomodoroView() {
             className="h-14 px-6 rounded-full shadow-lift flex items-center gap-2 text-white hover:scale-[1.03] active:scale-95 transition-transform"
             style={{ backgroundColor: s.text }}
             title="End session"
+            aria-label="End session"
           >
             <StopIcon width={18} height={18} />
             <span className="font-medium">End</span>

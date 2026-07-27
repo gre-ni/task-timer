@@ -42,15 +42,17 @@ export function SessionRow({
         <button
           onClick={onEdit}
           disabled={live}
-          className="p-2 rounded-lg text-muted hover:bg-ink/5 hover:text-ink disabled:opacity-30 transition-colors"
+          className="p-2 [@media(hover:none)]:p-3 rounded-lg text-muted hover:bg-ink/5 hover:text-ink disabled:opacity-30 transition-colors"
           title="Edit"
+          aria-label="Edit session"
         >
           <EditIcon width={16} height={16} />
         </button>
         <button
           onClick={onDelete}
-          className="p-2 rounded-lg text-muted hover:bg-[#B4453C]/10 hover:text-[#B4453C] transition-colors"
+          className="p-2 [@media(hover:none)]:p-3 rounded-lg text-muted hover:bg-[#B4453C]/10 hover:text-[#B4453C] transition-colors"
           title="Delete"
+          aria-label="Delete session"
         >
           <TrashIcon width={16} height={16} />
         </button>

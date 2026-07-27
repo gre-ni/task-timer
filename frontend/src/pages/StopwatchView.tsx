@@ -43,12 +43,13 @@ export function StopwatchView({ session }: { session: Session }) {
       <div className="relative z-10 flex items-center justify-between px-5 h-16">
         <button
           onClick={() => navigate("/")}
-          className="inline-flex items-center gap-1.5 text-ink/50 hover:text-ink text-sm rounded-full px-2 py-1"
+          className="inline-flex items-center gap-1.5 text-ink/70 hover:text-ink text-sm rounded-full px-2 py-1"
           title="Minimise (keeps running)"
+          aria-label="Minimise (keeps running)"
         >
           <ChevronDown width={20} height={20} /> Minimise
         </button>
-        <span className="text-ink/40 text-[13px] uppercase tracking-wide">
+        <span className="text-ink/70 text-[13px] uppercase tracking-wide">
           Stopwatch
         </span>
       </div>
@@ -70,7 +71,7 @@ export function StopwatchView({ session }: { session: Session }) {
         </motion.div>
 
         {!running && (
-          <div className="text-ink/45 text-sm">Paused</div>
+          <div className="text-ink/70 text-sm">Paused</div>
         )}
 
         <div className="flex items-center gap-5 mt-12">
@@ -92,6 +93,7 @@ export function StopwatchView({ session }: { session: Session }) {
             className="h-16 px-7 rounded-full shadow-lift flex items-center gap-2.5 text-white hover:scale-[1.03] active:scale-95 transition-transform disabled:opacity-50"
             style={{ backgroundColor: s.text }}
             title="Finish & log"
+            aria-label="Finish & log"
           >
             <StopIcon width={20} height={20} />
             <span className="font-medium">Finish &amp; log</span>

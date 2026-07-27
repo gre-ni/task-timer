@@ -32,7 +32,7 @@ function Stepper({
       <button
         type="button"
         onClick={() => onChange(Math.max(min, value - 1))}
-        className="h-8 w-8 rounded-full border border-line hover:bg-ink/5 text-lg leading-none"
+        className="h-8 w-8 [@media(hover:none)]:h-11 [@media(hover:none)]:w-11 rounded-full border border-line-strong hover:bg-ink/5 text-lg leading-none"
       >
         −
       </button>
@@ -43,7 +43,7 @@ function Stepper({
       <button
         type="button"
         onClick={() => onChange(Math.min(max, value + 1))}
-        className="h-8 w-8 rounded-full border border-line hover:bg-ink/5 text-lg leading-none"
+        className="h-8 w-8 [@media(hover:none)]:h-11 [@media(hover:none)]:w-11 rounded-full border border-line-strong hover:bg-ink/5 text-lg leading-none"
       >
         +
       </button>

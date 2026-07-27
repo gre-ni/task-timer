@@ -8,6 +8,7 @@ export default {
         surface: "var(--surface)",
         raised: "var(--raised)",
         line: "var(--line)",
+        "line-strong": "var(--line-strong)",
         ink: "var(--ink)",
         muted: "var(--muted)",
         faint: "var(--faint)",
