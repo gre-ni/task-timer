@@ -679,6 +679,97 @@ The largest piece of new work, and the one that decides whether people keep usin
 
 ---
 
+# PART D — Art direction
+
+> **Correction to this document.** The executive summary originally said the app had "a genuinely good taste level… better than most of what's on Mobbin in this category." That was too generous and I'm withdrawing it. What the app has is **restraint**, which is not the same thing. Restraint without craft reads as absence — and next to [Tonal](https://mobbin.com/screens/7b996db9-f556-4656-aea3-ac8e76be62aa) or [Tolan](https://mobbin.com/screens/d8e3ba51-2e42-4d98-b587-53b051d15380) that's exactly how it reads.
+
+## D1. Why it currently looks generic
+
+The diagnosis is narrow and fixable: **the palette is carrying the entire personality and the typography is carrying none of it.**
+
+The warm off-white (`#fbfaf8`) with a muted pastel tag set is genuinely good and genuinely uncommon — it is the one part of the app that isn't off-the-shelf. It's paired with a completely neutral type system, so there's nowhere for that personality to land. Everything else is default Tailwind:
+
+| Signal | Current state | Why it reads as stock |
+|---|---|---|
+| Type | One family (system UI stack), ~5 sizes, 2 weights | No display/text distinction. Nothing is *drawn*, it's just sized. |
+| Radius | `rounded-full` pills **and** `rounded-2xl` cards **and** `rounded-xl` inputs | Three radius languages with no hierarchy governing which goes where. The single loudest "Tailwind default" tell. |
+| Elevation | `shadow-soft` / `shadow-lift`, blurred neutral drop shadows | Generic Material-ish elevation on a palette that wants paper logic. |
+| Surface | Flat fills, no texture | The warm cream reads as *a hex value*, not as paper. |
+| Numerals | Hero clock at `font-light`, `clamp(4rem, 16vw, 9rem)`, system font | **The biggest miss in the app.** The single most important object on screen is set in the OS UI font at 300. |
+| Signature | None | Nothing on any screen exists only in this product. |
+
+The last row is the real one. There is no element a user could screenshot and have someone recognise.
+
+## D2. Three directions
+
+### Direction A — Ledger / archival ✦ recommended
+
+The premise: **Hours is a record, not a dashboard.** A practice journal, a logbook, a ledger of effort. This reading is already latent in the product ("effort, accumulated", session rows as entries, the tabular-numeral instinct) and nobody in the category is doing it — the whole niche is bright SaaS or soft wellness.
+
+- **Type:** high-contrast transitional/display serif for numerals and headings; neutral grotesk for UI. The clock becomes the hero object.
+- **Rules, not shadows.** Hairlines replace every drop shadow. Elevation comes from value and spacing, the way it does on a printed page. This also turns `--line` from an accessibility problem (1.15:1) into a deliberate design element that has to be strong enough to see.
+- **Letterspaced small caps for all metadata** — `TOTAL` / `SESSIONS` / `STOPWATCH` / `THIS WEEK`. The app half-does this already (`uppercase tracking-wide` at `ProjectDetail.tsx:124`, `StopwatchView.tsx:51`) but at `text-ink/40` it's invisible. Promote it to a real system: 11px, `0.08em`, proper contrast.
+- **Grain.** A 2–3% noise overlay on the canvas. One inline SVG `feTurbulence`, no asset, and it's the difference between "off-white hex" and "paper".
+- **Tabular figures everywhere**, aligned in columns. `.tnum` exists; use it structurally, not incidentally.
+
+**References:** [Tonal](https://mobbin.com/screens/7b996db9-f556-4656-aea3-ac8e76be62aa) — `6,613 LBS` huge and tight over `TOTAL VOLUME` in small caps, `HISTORY` / `STATS` as section rules, one accent colour and nothing else. [HODINKEE](https://mobbin.com/screens/2e0b1867-af36-4d58-87fc-c03b48514733) — a real three-line drop cap, serif body, generous measure; the "considered and slow" register that fits accumulated effort exactly. [Tolan](https://mobbin.com/screens/d8e3ba51-2e42-4d98-b587-53b051d15380) — warm brown serif display on cream with a short rule beneath; closest thing to Hours' existing palette with actual typographic personality. [Gawq](https://mobbin.com/screens/099c8bd2-7ddb-4ea6-b441-5b2ce0e09349) — cream canvas, sectioned stats, restrained bars.
+
+**Risk, stated plainly:** cream + serif + grain is itself congealing into a genre (the warm-editorial AI-startup look — Tolan, [Ahead](https://mobbin.com/screens/303a5289-e1a1-4563-a977-b647717a0e9d)). What keeps this from trading one generic for another is the **ledger specificity** — tabular alignment, rules, small-caps metadata, columnar data. That part is rare. Lean on it; don't lean on the serif alone.
+
+### Direction B — Swiss / editorial grid
+
+If serifs are wrong for you: a tight grotesk, a visible and strict grid, extreme scale contrast (11px labels against 96px numerals), hairline rules, zero shadows, one accent. Colder and more "instrument" than Direction A, equally un-generic, and it keeps the pastel tags working as pure data marks. [Tonal](https://mobbin.com/screens/7b996db9-f556-4656-aea3-ac8e76be62aa) sits between A and B and is worth studying either way.
+
+### Direction C — Warm minimal with material
+
+Keep the current structure; add depth. Soft layered tinted shadows, subtle gradient in the tints, more generous radii, springier motion. **Lowest risk and lowest differentiation** — this is where the app already is, executed better. Listed for completeness; it will not solve the "generic" complaint.
+
+## D3. Type
+
+The clock is the app's hero and it's currently set in the OS UI font at weight 300. Fixing that one object changes the product's character more than any other single change in this document.
+
+**Paired options, licensed:**
+
+| Role | Option | Note |
+|---|---|---|
+| Display / numerals | **GT Alpina**, **Signifier** (Klim), **Editorial New** (PangramPangram), **Reckless** (Displaay) | High contrast, excellent lining figures at display size |
+| UI / text | **Söhne** (Klim), **ABC Diatype**, **Untitled Sans**, **Suisse Int'l** | Neutral without being Inter |
+
+**Free pairing that genuinely works** — worth prototyping before spending:
+
+- **Fraunces** (display) — variable, with `opsz` **and** a `WONK` axis. Set the clock at high optical size with wonk dialled up; set small headings at low opsz with it off. One family covering the whole display range with real optical correction is unusually good value here.
+- **Instrument Sans** or **Inter Tight** (UI) — neutral, tight, doesn't fight the serif.
+- Alternative display: **Instrument Serif** (very characterful, high contrast, one weight) or **Newsreader** (has `opsz`, warmer, more editorial).
+
+**Non-negotiable regardless of face:** tabular lining figures for every duration, and an `opsz` axis (or manually tuned tracking per size) so the 9rem clock and the 11px label aren't the same drawing scaled.
+
+## D4. The signature element
+
+Every product with a recognisable UI has one object that only it has. Hours' is obvious and it's already implied by the name: **the accumulation mark.**
+
+One object, three scales, everywhere:
+
+- **Sidebar** (A10) — a 3px column beside each project, height proportional to its share of total time. Reads as a bar chart turned into an index.
+- **Project row / detail** — the same mark at ~40px, segmented by session.
+- **Stats** (A1) — the same mark at full width, the page's hero.
+
+Because it's the *same* object at three scales, the app gains a visual system rather than three unrelated charts. It also delivers A1, A5's "let hours carry the weight", and the sidebar's ranking in one move. This is the piece I'd design first — before the typeface, because it determines how much room the type has.
+
+## D5. Craft details, ordered by leverage
+
+1. **Set the clock in the display face.** Tabular, tight tracking, high opsz. One change, largest visible delta.
+2. **Radius discipline.** Pick one system. Direction A implies small and geometric (4–6px) with pills reserved *only* for the running timer's controls — so the pill shape becomes meaningful rather than ambient.
+3. **Kill both shadows.** Replace `shadow-soft` / `shadow-lift` with hairlines and value separation. Keep exactly one shadow, on the modal, so elevation means something when it appears.
+4. **Grain on the canvas.** Inline SVG `feTurbulence` at 2–3%, `pointer-events: none`, fixed to the viewport.
+5. **Promote small caps to a real type style.** 11px / `0.08em` / `--muted` at fixed contrast. Apply to every metadata label in the app.
+6. **One spring, used everywhere.** Currently a single `fade-in` keyframe. Define one Framer spring (`stiffness ~300, damping ~30`) and use it for every transition so motion reads as a system. Gate on `prefers-reduced-motion` (B20k).
+7. **Optical centring on the timer screen.** Replace the `-mt-10` hack (B17) with real optical balance now that the clock has weight to balance against.
+8. **Dark mode is a genuine opportunity here** and is currently absent. A ledger direction in warm dark (`#16140F` ground, cream ink) is strong, and the timer screen's full-bleed tint is where it would pay off most.
+
+**Sequencing:** D4 (signature mark) → D3 (type) → D5.1–5.5 (material) → D5.6 (motion). Do this **after** Phase 3's sidebar lands — the shell determines the canvas the art direction sits on, and doing it first means redoing it.
+
+---
+
 # Appendix A — Screenshot index
 
 Captured at `$CLAUDE_JOB_DIR/tmp/shots/`. Desktop 1440×900 @2×, mobile 390×844 @3× with touch, narrow 320×700.
