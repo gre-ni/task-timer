@@ -51,3 +51,39 @@ export function formatTimestamp(iso: string): string {
     minute: "2-digit",
   });
 }
+
+/** Clock time alone: "3:24 PM". Used where the day is already a heading. */
+export function formatTimeOfDay(iso: string): string {
+  return new Date(iso).toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function localDayKey(d: Date): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Stable key for bucketing sessions into calendar days, in local time. */
+export function dayKey(iso: string): string {
+  return localDayKey(new Date(iso));
+}
+
+/** Day heading: "Today", "Yesterday", else "Mon, 27 Jul" (+ year if not this one). */
+export function formatDayLabel(iso: string): string {
+  const d = new Date(iso);
+  const now = new Date();
+  const key = localDayKey(d);
+
+  if (key === localDayKey(now)) return "Today";
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (key === localDayKey(yesterday)) return "Yesterday";
+
+  return d.toLocaleDateString(undefined, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
+  });
+}

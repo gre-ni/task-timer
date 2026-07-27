@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import {
@@ -15,9 +15,10 @@ import { Button } from "../components/Button";
 import { DurationModal } from "../components/DurationModal";
 import { EditProjectModal } from "../components/EditProjectModal";
 import { BackIcon, ClockIcon, EditIcon, PlusIcon, TrashIcon } from "../components/Icons";
-import { SessionRow } from "../components/SessionRow";
+import { SessionDayGroup } from "../components/SessionDayGroup";
 import { projectIcon } from "../components/projectIcons";
 import { swatch } from "../theme/palette";
+import { groupSessionsByDay } from "../utils/sessions";
 import { formatTotal } from "../utils/time";
 
 export function ProjectDetail() {
@@ -36,6 +37,25 @@ export function ProjectDetail() {
   const [editProject, setEditProject] = useState(false);
   const [addTime, setAddTime] = useState(false);
   const [editing, setEditing] = useState<Session | null>(null);
+  // Days the user has explicitly toggled; everything else uses the default
+  // (most recent day open) so the list stays useful without any clicking.
+  const [overrides, setOverrides] = useState<Record<string, boolean>>({});
+
+  const dayGroups = useMemo(
+    () => groupSessionsByDay(sessions ?? []),
+    [sessions]
+  );
+
+  const isExpanded = (key: string, index: number) =>
+    overrides[key] ?? index === 0;
+
+  const allExpanded =
+    dayGroups.length > 0 && dayGroups.every((g, i) => isExpanded(g.key, i));
+
+  const toggleAll = () =>
+    setOverrides(
+      Object.fromEntries(dayGroups.map((g) => [g.key, !allExpanded]))
+    );
 
   if (isLoading || !project) {
     return <div className="text-muted text-sm py-10">Loading…</div>;
@@ -118,19 +138,36 @@ export function ProjectDetail() {
         </div>
       </div>
 
-      {/* Sessions */}
+      {/* Sessions, bucketed by day */}
       <div>
-        <h2 className="text-sm font-medium text-muted uppercase tracking-wide mb-2">
-          Sessions
-        </h2>
-        {sessions && sessions.length > 0 ? (
+        <div className="flex items-baseline justify-between gap-4 mb-2">
+          <h2 className="text-sm font-medium text-muted uppercase tracking-wide">
+            Sessions
+          </h2>
+          {dayGroups.length > 0 && (
+            <button
+              onClick={toggleAll}
+              className="text-[13px] text-muted hover:text-ink transition-colors"
+            >
+              {allExpanded ? "Collapse all" : "Expand all"}
+            </button>
+          )}
+        </div>
+        {dayGroups.length > 0 ? (
           <div className="rounded-2xl border border-line bg-surface px-4">
-            {sessions.map((session) => (
-              <SessionRow
-                key={session.id}
-                session={session}
-                onEdit={() => setEditing(session)}
-                onDelete={() => {
+            {dayGroups.map((group, index) => (
+              <SessionDayGroup
+                key={group.key}
+                group={group}
+                expanded={isExpanded(group.key, index)}
+                onToggle={() =>
+                  setOverrides((prev) => ({
+                    ...prev,
+                    [group.key]: !isExpanded(group.key, index),
+                  }))
+                }
+                onEditSession={setEditing}
+                onDeleteSession={(session) => {
                   if (confirm("Delete this session?"))
                     deleteSession.mutate(session.id);
                 }}

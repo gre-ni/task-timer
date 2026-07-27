@@ -1,15 +1,18 @@
 import type { Session } from "../api/types";
-import { formatDuration, formatTimestamp } from "../utils/time";
+import { formatDuration, formatTimeOfDay, formatTimestamp } from "../utils/time";
 import { EditIcon, TrashIcon } from "./Icons";
 
 export function SessionRow({
   session,
   onEdit,
   onDelete,
+  /** Inside a day group the date is already the heading, so show time only. */
+  timeOnly = false,
 }: {
   session: Session;
   onEdit: () => void;
   onDelete: () => void;
+  timeOnly?: boolean;
 }) {
   const live = session.status !== "completed";
   return (
@@ -21,7 +24,9 @@ export function SessionRow({
       </div>
       <div className="min-w-0 flex-1">
         <div className="text-sm text-muted">
-          {formatTimestamp(session.start_time)}
+          {timeOnly
+            ? formatTimeOfDay(session.start_time)
+            : formatTimestamp(session.start_time)}
           {session.kind === "pomodoro" && (
             <span className="ml-2 text-[12px] text-faint">· pomodoro</span>
           )}
