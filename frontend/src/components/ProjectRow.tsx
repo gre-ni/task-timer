@@ -9,20 +9,18 @@ export function ProjectRow({ project }: { project: Project }) {
   return (
     <Link
       to={`/projects/${project.id}`}
-      className="group flex items-center gap-4 rounded-2xl border border-line bg-surface px-4 py-3.5 hover:shadow-soft hover:border-line transition-all"
+      className="group flex items-center gap-4 rounded-2xl border border-line px-4 py-3.5 hover:shadow-soft hover:border-line transition-all"
+      style={{ background: s.tint }}
     >
-      <span
-        className="h-9 w-9 rounded-xl shrink-0 flex items-center justify-center"
-        style={{ backgroundColor: s.soft }}
-      >
-        <span
-          className="h-3 w-3 rounded-full"
-          style={{ backgroundColor: s.dot }}
-        />
-      </span>
       <div className="min-w-0 flex-1">
-        <div className="font-medium truncate">{project.name}</div>
-        <div className="text-[13px] text-muted truncate">
+        <div className="flex items-center gap-2.5">
+          <span
+            className="h-3.5 w-3.5 rounded-full shrink-0"
+            style={{ backgroundColor: s.dot }}
+          />
+          <span className="font-medium truncate">{project.name}</span>
+        </div>
+        <div className="text-[13px] text-muted truncate mt-1">
           {project.description || "No description"}
         </div>
       </div>
