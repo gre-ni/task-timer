@@ -90,8 +90,7 @@ export function StopwatchView({ session }: { session: Session }) {
           <button
             onClick={stop}
             disabled={action.isPending}
-            className="h-16 px-7 rounded-full shadow-lift flex items-center gap-2.5 text-white hover:scale-[1.03] active:scale-95 transition-transform disabled:opacity-50"
-            style={{ backgroundColor: s.text }}
+            className="h-16 px-7 rounded-full shadow-lift flex items-center gap-2.5 bg-primary text-primary-fg hover:scale-[1.03] active:scale-95 transition-transform disabled:opacity-50"
             title="Finish & log"
             aria-label="Finish & log"
           >

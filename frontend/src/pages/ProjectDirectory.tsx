@@ -42,11 +42,13 @@ export function ProjectDirectory() {
             )}
           </p>
         </div>
+        {/* The rail owns this action on desktop; below lg the rail is hidden,
+            so the page keeps its own CTA rather than losing it entirely. */}
         <Button
           variant="primary"
           size="lg"
           onClick={() => navigate("/start")}
-          className="shadow-soft"
+          className="shadow-soft lg:hidden"
         >
           Start timer
         </Button>

@@ -85,14 +85,16 @@ export function ProjectDetail() {
       </button>
 
       {/* Header */}
-      <div
-        className="rounded-2xl border border-line p-6"
-        style={{ background: s.tint }}
-      >
+      <div className="relative rounded-2xl border border-line bg-surface p-6 overflow-hidden">
+        <span
+          aria-hidden
+          className="absolute left-0 top-0 bottom-0 w-[3px]"
+          style={{ backgroundColor: s.dot }}
+        />
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
-              <Glyph width={24} height={24} style={{ color: s.text }} />
+              <Glyph width={24} height={24} style={{ color: s.dot }} />
               <h1 className="text-2xl font-semibold tracking-tight truncate">
                 {project.name}
               </h1>

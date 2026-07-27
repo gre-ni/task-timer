@@ -194,8 +194,7 @@ export function PomodoroView() {
           </button>
           <button
             onClick={exit}
-            className="h-14 px-6 rounded-full shadow-lift flex items-center gap-2 text-white hover:scale-[1.03] active:scale-95 transition-transform"
-            style={{ backgroundColor: s.text }}
+            className="h-14 px-6 rounded-full shadow-lift flex items-center gap-2 bg-primary text-primary-fg hover:scale-[1.03] active:scale-95 transition-transform"
             title="End session"
             aria-label="End session"
           >

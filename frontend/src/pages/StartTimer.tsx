@@ -137,10 +137,9 @@ export function StartTimer() {
             <button
               key={p.id}
               onClick={() => setChosen({ project: p })}
-              className="w-full flex items-center gap-3 rounded-xl border border-line px-4 py-3 hover:shadow-soft transition-all text-left"
-              style={{ background: ps.tint }}
+              className="w-full flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 hover:shadow-soft transition-all text-left"
             >
-              <Glyph width={18} height={18} style={{ color: ps.text }} />
+              <Glyph width={18} height={18} style={{ color: ps.dot }} />
               <span className="flex-1 min-w-0 truncate font-medium">
                 {p.name}
               </span>
