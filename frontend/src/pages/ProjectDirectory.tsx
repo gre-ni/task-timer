@@ -17,8 +17,14 @@ export function ProjectDirectory() {
   const [sort, setSort] = useState<ProjectSort>("recent");
   const [showNew, setShowNew] = useState(false);
   const { data: projects, isLoading } = useProjects({ q, sort });
+  // Deliberately unfiltered: the headline claims to describe "everything", so
+  // it must not recompute against a search. Cached, so it costs one request.
+  const { data: allProjects } = useProjects({ sort: "recent" });
 
-  const total = projects?.reduce((sum, p) => sum + p.total_seconds, 0) ?? 0;
+  const total = allProjects?.reduce((sum, p) => sum + p.total_seconds, 0) ?? 0;
+  const filtering = q.trim().length > 0;
+  const filteredTotal =
+    projects?.reduce((sum, p) => sum + p.total_seconds, 0) ?? 0;
 
   return (
     <div className="space-y-6">
@@ -27,6 +33,13 @@ export function ProjectDirectory() {
           <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
           <p className="text-muted text-sm mt-1">
             {formatTotal(total)} invested across everything
+            {filtering && allProjects && (
+              <span>
+                {" · "}
+                {projects?.length ?? 0} of {allProjects.length} shown ·{" "}
+                {formatTotal(filteredTotal)} in this filter
+              </span>
+            )}
           </p>
         </div>
         <Button

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "./Button";
 import { Field, Label, TextArea, TextInput } from "./Field";
@@ -28,6 +28,16 @@ export function DurationModal({
   );
   const [note, setNote] = useState(initialNote);
   const [saving, setSaving] = useState(false);
+
+  // The modal stays mounted between openings, so without this it reopens
+  // showing whatever the user typed and then cancelled.
+  useEffect(() => {
+    if (!open) return;
+    setHours(Math.floor(initialSeconds / 3600));
+    setMinutes(Math.round((initialSeconds % 3600) / 60));
+    setNote(initialNote);
+    setSaving(false);
+  }, [open, initialSeconds, initialNote]);
 
   const totalSeconds = hours * 3600 + minutes * 60;
 

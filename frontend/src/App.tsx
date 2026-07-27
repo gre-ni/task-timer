@@ -5,6 +5,7 @@ import { ProjectDetail } from "./pages/ProjectDetail";
 import { ProjectDirectory } from "./pages/ProjectDirectory";
 import { StartTimer } from "./pages/StartTimer";
 import { TimerScreen } from "./pages/TimerScreen";
+import { useTimerTitle } from "./hooks/useTimerTitle";
 import { useStartTicker } from "./store/ticker";
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -14,6 +15,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 export function App() {
   // Single shared 1s heartbeat for every live clock in the app.
   useStartTicker();
+  useTimerTitle();
 
   return (
     <Routes>
