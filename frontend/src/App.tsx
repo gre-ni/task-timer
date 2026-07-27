@@ -1,0 +1,50 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+
+import { AppShell } from "./components/AppShell";
+import { ProjectDetail } from "./pages/ProjectDetail";
+import { ProjectDirectory } from "./pages/ProjectDirectory";
+import { StartTimer } from "./pages/StartTimer";
+import { TimerScreen } from "./pages/TimerScreen";
+import { useStartTicker } from "./store/ticker";
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return <AppShell>{children}</AppShell>;
+}
+
+export function App() {
+  // Single shared 1s heartbeat for every live clock in the app.
+  useStartTicker();
+
+  return (
+    <Routes>
+      {/* Full-screen timer lives outside the shell chrome. */}
+      <Route path="/timer" element={<TimerScreen />} />
+
+      <Route
+        path="/"
+        element={
+          <Shell>
+            <ProjectDirectory />
+          </Shell>
+        }
+      />
+      <Route
+        path="/start"
+        element={
+          <Shell>
+            <StartTimer />
+          </Shell>
+        }
+      />
+      <Route
+        path="/projects/:id"
+        element={
+          <Shell>
+            <ProjectDetail />
+          </Shell>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}

@@ -1,0 +1,68 @@
+import { useState } from "react";
+
+import { useUpdateProject } from "../api/hooks";
+import type { Project } from "../api/types";
+import { Button } from "./Button";
+import { ColorPicker } from "./ColorPicker";
+import { Field, TextArea, TextInput } from "./Field";
+import { Modal } from "./Modal";
+
+export function EditProjectModal({
+  project,
+  open,
+  onClose,
+}: {
+  project: Project;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState(project.name);
+  const [color, setColor] = useState(project.color);
+  const [description, setDescription] = useState(project.description ?? "");
+  const update = useUpdateProject(project.id);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    await update.mutateAsync({
+      name: name.trim(),
+      color,
+      description: description.trim() || null,
+    });
+    onClose();
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} title="Edit project">
+      <form onSubmit={submit} className="space-y-5">
+        <Field label="Name">
+          <TextInput
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={120}
+          />
+        </Field>
+        <Field label="Colour">
+          <ColorPicker value={color} onChange={setColor} />
+        </Field>
+        <Field label="Description">
+          <TextArea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="One line about this project"
+            rows={2}
+            maxLength={280}
+          />
+        </Field>
+        <div className="flex justify-end gap-2 pt-1">
+          <Button type="button" variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" disabled={update.isPending}>
+            {update.isPending ? "Saving…" : "Save"}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

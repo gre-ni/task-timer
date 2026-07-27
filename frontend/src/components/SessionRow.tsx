@@ -1,0 +1,55 @@
+import type { Session } from "../api/types";
+import { formatDuration, formatTimestamp } from "../utils/time";
+import { EditIcon, TrashIcon } from "./Icons";
+
+export function SessionRow({
+  session,
+  onEdit,
+  onDelete,
+}: {
+  session: Session;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const live = session.status !== "completed";
+  return (
+    <div className="group flex items-center gap-3 py-3 border-b border-line last:border-0">
+      <div className="w-24 shrink-0">
+        <span className="tnum font-semibold">
+          {formatDuration(session.elapsed_seconds)}
+        </span>
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="text-sm text-muted">
+          {formatTimestamp(session.start_time)}
+          {session.kind === "pomodoro" && (
+            <span className="ml-2 text-[12px] text-faint">· pomodoro</span>
+          )}
+          {live && (
+            <span className="ml-2 text-[12px] text-[#B4453C]">· running</span>
+          )}
+        </div>
+        {session.note && (
+          <div className="text-[13px] text-ink/70 truncate">{session.note}</div>
+        )}
+      </div>
+      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <button
+          onClick={onEdit}
+          disabled={live}
+          className="p-2 rounded-lg text-muted hover:bg-ink/5 hover:text-ink disabled:opacity-30 transition-colors"
+          title="Edit"
+        >
+          <EditIcon width={16} height={16} />
+        </button>
+        <button
+          onClick={onDelete}
+          className="p-2 rounded-lg text-muted hover:bg-[#B4453C]/10 hover:text-[#B4453C] transition-colors"
+          title="Delete"
+        >
+          <TrashIcon width={16} height={16} />
+        </button>
+      </div>
+    </div>
+  );
+}

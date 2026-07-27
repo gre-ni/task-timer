@@ -1,0 +1,186 @@
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+
+import {
+  useAddManualSession,
+  useDeleteProject,
+  useDeleteSession,
+  useProject,
+  useProjectSessions,
+  useStartTimer,
+  useUpdateSession,
+} from "../api/hooks";
+import type { Session } from "../api/types";
+import { Button } from "../components/Button";
+import { DurationModal } from "../components/DurationModal";
+import { EditProjectModal } from "../components/EditProjectModal";
+import { BackIcon, ClockIcon, EditIcon, PlusIcon, TrashIcon } from "../components/Icons";
+import { SessionRow } from "../components/SessionRow";
+import { swatch } from "../theme/palette";
+import { formatTotal } from "../utils/time";
+
+export function ProjectDetail() {
+  const { id } = useParams();
+  const projectId = Number(id);
+  const navigate = useNavigate();
+
+  const { data: project, isLoading } = useProject(projectId);
+  const { data: sessions } = useProjectSessions(projectId);
+  const startTimer = useStartTimer();
+  const addManual = useAddManualSession();
+  const updateSession = useUpdateSession();
+  const deleteSession = useDeleteSession();
+  const deleteProject = useDeleteProject();
+
+  const [editProject, setEditProject] = useState(false);
+  const [addTime, setAddTime] = useState(false);
+  const [editing, setEditing] = useState<Session | null>(null);
+
+  if (isLoading || !project) {
+    return <div className="text-muted text-sm py-10">Loading…</div>;
+  }
+
+  const s = swatch(project.color);
+
+  async function startForProject() {
+    await startTimer.mutateAsync({ project_id: projectId, kind: "stopwatch" });
+    navigate("/timer");
+  }
+
+  async function removeProject() {
+    if (!confirm(`Delete “${project!.name}” and all its sessions?`)) return;
+    await deleteProject.mutateAsync(projectId);
+    navigate("/");
+  }
+
+  return (
+    <div className="space-y-8">
+      <button
+        onClick={() => navigate("/")}
+        className="inline-flex items-center gap-1 text-muted hover:text-ink text-sm"
+      >
+        <BackIcon width={18} height={18} /> All projects
+      </button>
+
+      {/* Header */}
+      <div
+        className="rounded-2xl border border-line p-6"
+        style={{ background: s.tint }}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="h-3.5 w-3.5 rounded-full"
+                style={{ backgroundColor: s.dot }}
+              />
+              <h1 className="text-2xl font-semibold tracking-tight truncate">
+                {project.name}
+              </h1>
+            </div>
+            {project.description && (
+              <p className="text-ink/60 mt-2">{project.description}</p>
+            )}
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="tnum text-3xl font-semibold">
+                {formatTotal(project.total_seconds)}
+              </span>
+              <span className="text-muted text-sm">
+                · {project.session_count} session
+                {project.session_count === 1 ? "" : "s"}
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              onClick={() => setEditProject(true)}
+              className="p-2.5 rounded-xl text-ink/60 hover:bg-ink/5 hover:text-ink transition-colors"
+              title="Edit project"
+            >
+              <EditIcon width={18} height={18} />
+            </button>
+            <button
+              onClick={removeProject}
+              className="p-2.5 rounded-xl text-ink/60 hover:bg-[#B4453C]/10 hover:text-[#B4453C] transition-colors"
+              title="Delete project"
+            >
+              <TrashIcon width={18} height={18} />
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          <Button variant="primary" onClick={startForProject}>
+            <ClockIcon width={18} height={18} /> Start timer
+          </Button>
+          <Button variant="subtle" onClick={() => setAddTime(true)}>
+            <PlusIcon width={18} height={18} /> Add time
+          </Button>
+        </div>
+      </div>
+
+      {/* Sessions */}
+      <div>
+        <h2 className="text-sm font-medium text-muted uppercase tracking-wide mb-2">
+          Sessions
+        </h2>
+        {sessions && sessions.length > 0 ? (
+          <div className="rounded-2xl border border-line bg-surface px-4">
+            {sessions.map((session) => (
+              <SessionRow
+                key={session.id}
+                session={session}
+                onEdit={() => setEditing(session)}
+                onDelete={() => {
+                  if (confirm("Delete this session?"))
+                    deleteSession.mutate(session.id);
+                }}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-line py-12 text-center text-muted text-sm">
+            No sessions yet. Start a timer or add time manually.
+          </div>
+        )}
+      </div>
+
+      <EditProjectModal
+        project={project}
+        open={editProject}
+        onClose={() => setEditProject(false)}
+      />
+
+      <DurationModal
+        open={addTime}
+        onClose={() => setAddTime(false)}
+        title="Add time"
+        submitLabel="Add time"
+        onSubmit={(seconds, note) =>
+          addManual.mutateAsync({
+            project_id: projectId,
+            duration_seconds: seconds,
+            note: note || null,
+          })
+        }
+      />
+
+      {editing && (
+        <DurationModal
+          open={!!editing}
+          onClose={() => setEditing(null)}
+          title="Edit session"
+          submitLabel="Save"
+          initialSeconds={editing.elapsed_seconds}
+          initialNote={editing.note ?? ""}
+          onSubmit={(seconds, note) =>
+            updateSession.mutateAsync({
+              id: editing.id,
+              body: { duration_seconds: seconds, note: note || null },
+            })
+          }
+        />
+      )}
+    </div>
+  );
+}
