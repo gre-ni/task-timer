@@ -31,11 +31,12 @@ The app has a genuinely good *taste* level — the restrained warm-neutral canva
 
 1. **The product does not deliver its own promise.** The pitch is *"effort accumulates as the reward."* There is not a single chart, streak, heatmap, week total, or trend anywhere in the app. Accumulation is shown only as a static `12h 30m` string. Todoist, Streaks, Open, adidas Running and AllTrails all lead with exactly this visualisation — it's the *entire* reason those apps retain users. → **A1**
 2. **Starting a timer is 3+ clicks and a full page navigation.** The premise is *"timers should be spontaneous to start."* Toggl does it in one click from any screen, and keeps a persistent "What are you working on?" bar at the top of every page. → **A2**
-3. **Colour is used as decoration where it should be used as data, and as data where it should be constant.** Every project row is flooded with its own pastel tint (destroying scannability), while the single most important button in the app — *Finish & log* — changes colour depending on which project you picked. → **A5, B1**
+3. **Colour is used as decoration where it should be used as data, and as data where it should be constant.** Every project row is flooded with its own pastel tint (destroying scannability), while the single most important button in the app — *Finish & log* — changes colour depending on which project you picked. Colour *tagging* is a strength and is being kept; what changes is that colour moves from fill to mark, and gets a single consistent rule. → **A5** (see *The colour rule*), **B1**
+4. **Everything is a centred column with no navigation**, in an app whose structure is textbook master–detail. → **A10**, now a settled decision: a persistent Notion/Height-style left sidebar holding the colour-tagged project list.
 
 Beneath those, there is a consistent accessibility floor problem: **11 of the app's text/UI colour pairs fail WCAG 2.2 AA**, including every muted label, every project dot, every border, and every focus ring (Appendix B).
 
-**If you fix five things, fix these:** A1 (accumulation view), A2 (one-click start), A5 (row hierarchy), B1 (constant primary colour), B9 (contrast floor).
+**If you fix five things, fix these:** A10 (sidebar — it unlocks A1 and A2), A2 (one-click start), A1 (accumulation view), B2 (contrast floor — a prerequisite for the sidebar's dots), B1 (constant primary colour).
 
 ---
 
@@ -137,10 +138,28 @@ The app already contains the correct answer. **Step 1 of the start flow** (`Star
 
 **Competitors:** [Toggl Track iOS](https://mobbin.com/screens/e2898c81-c881-4ea0-9ed3-5c38c11fd99d) puts entries on **white cards over a tinted canvas** and lets a **single 8px coloured dot** carry project identity — the exact inversion of Hours. [Toggl web](https://mobbin.com/screens/d2f3d349-f46c-4c8a-88e0-966bf3e1d19a) does the same with `● Project 1` as an inline coloured label. [Amie](https://mobbin.com/screens/fdd714e9-13b9-48ad-965f-4d93f147ba8f) and [monday.com](https://mobbin.com/screens/e132bb62-371c-4419-af64-fa65ef34c343) both hold rows neutral and reserve fills for *status*, which is ordinal and worth encoding.
 
+> **Not a case against colour tagging.** Colour tagging stays — it is a genuine strength of the product and it is being kept deliberately. The objection is narrow and specific: **colour at ~100% ink coverage on a full-width content row**. The same colour at ~1% coverage — a dot, a 3px left bar, an inline label — identifies a project *better*, because it stays legible as an index instead of competing with its neighbours. The fix moves colour from fill to mark; it does not remove it. See the colour rule below.
+
 **Instruction:**
-1. `ProjectRow` background → `bg-surface` (white). Keep the `s.dot` swatch. Delete the inline `style`.
-2. Reserve the tint for **exactly one thing**: the full-screen running timer, where it signals "you are inside this project right now". That is a state worth encoding, and it's the one place tint is currently justified.
-3. Let *hours* carry the visual weight instead. Scale the total's opacity or weight by magnitude, or right-align a thin horizontal bar proportional to the project's share of total time — this simultaneously fixes A1 at zero extra cost.
+1. `ProjectRow` background → `bg-surface` (white). Keep the `s.dot` swatch, and add a 3px left edge bar in `s.dot` if you want the tag to read more strongly at a glance — that's the `--line`-cheap way to make colour louder without flooding the row.
+2. Let *hours* carry the visual weight instead. Scale the total's weight by magnitude, or right-align a thin horizontal bar proportional to the project's share of total time — this delivers a slice of A1 at zero extra cost.
+
+#### The colour rule
+
+One rule, applied everywhere, resolves every colour inconsistency in this document:
+
+| Surface | Colour treatment | Encodes | Why |
+|---|---|---|---|
+| **Sidebar project list** (A10) | `s.dot` — 8–10px dot beside the name | **identity** | A narrow column of aligned dots reads as a scannable vertical index. This is where colour tagging is strongest — Height, Asana, Linear, Todoist and ChatGPT all do exactly this. |
+| **Sidebar selected row** | `s.tint` background | **state** ("you are here") | Todoist's pattern. Tint is legitimate here because only one row ever has it. |
+| **Content rows / cards** | `s.dot` only, white surface | identity | Never a tint fill — that's the finding above. |
+| **Chips & inline labels** | `s.soft` fill + `s.text` label | identity | Already correct in `Chip.tsx`. |
+| **Full-screen running timer** | `s.tint` full-bleed background | **state** ("you are inside this project *right now*") | One project on screen, nothing to compete with. The single best use of colour in the app today — keep it exactly as is. |
+| **Primary action buttons** | `--primary`, never `s.*` | nothing | The accent must be constant to be learnable. See **B1**. |
+
+The through-line: **colour identifies in the index, confirms in the timer, and never fills a list row or a button.**
+
+Note that this makes fixing the dot contrast (**B2**) more urgent, not less. An 8px dot in a 220px sidebar is a much smaller target for the eye than a full-width tinted row was, so amber at 1.56:1 will simply disappear. Darkening the eight `dot` values is a prerequisite for the sidebar, not an optional follow-up.
 
 ---
 
@@ -222,17 +241,55 @@ Separately, there is no `group-focus-within:opacity-100`, so a keyboard user tab
 
 ---
 
-### 🟡 A10. There is no navigation, and 47% of the desktop viewport is empty
+### 🟠 A10. Everything is centred, and there is no navigation — adopt a persistent left sidebar
 
-**Where:** `AppShell.tsx:22` — `max-w-3xl` (768px) on a 1440px viewport; `AppShell.tsx:9-21` — the header contains only a wordmark and the running pill.
+> **Decision taken (27 Jul):** the app moves to a Notion/Height-style persistent left sidebar holding the colour-tagged project list. This section was originally filed 🟡 Minor; on review it is **🟠 Major and structural**, because it is the enabler for A1, A2 and A9. Upgraded.
 
-**What's wrong:** There is no nav. No settings, no stats, no archive, no export, no account — no *place* for any of it to go. The app is four routes with no structure connecting them, and the header's left half is a static wordmark that isn't even a meaningful click target. Screenshot `07-empty-search` shows the consequence: a thin strip of content in an ocean of canvas, with 900+ vertical pixels of nothing below the fold.
+**Where:** `AppShell.tsx:22` — `max-w-3xl` (768px) centred on a 1440px viewport; `AppShell.tsx:9-21` — the header holds only a wordmark and the running pill.
 
-**Why it's wrong:** Not a violation as such — the narrow column is a legitimate "calm app" choice, and I'd keep it for the list. But it forecloses growth: every feature in Part A needs somewhere to live, and there is currently no answer to "where does the stats page go?"
+**What's wrong:** Everything in the app is a single centred column, and there is no navigation at all. No settings, no stats, no archive, no export — and no *place* for any of them to go. Screenshot `07-empty-search` shows the consequence: a thin strip of content in an ocean of canvas with 900+ vertical pixels of nothing beneath it.
 
-**Competitors:** [Toggl web](https://mobbin.com/screens/d2f3d349-f46c-4c8a-88e0-966bf3e1d19a) and [Bonsai](https://mobbin.com/screens/058b6e77-b2ff-4c95-936e-1c159277937e) both use a left sidebar with **labelled groups** — Toggl's are `TRACK / ANALYZE / MANAGE`, Bonsai's are `Tools / Finances`. Those group labels are doing real work: they tell you the app's model of itself.
+The subtler cost is **navigation between projects**. Hours is a master–detail app — a list of projects, each with a detail view — which is the exact structure the sidebar pattern exists to serve. Today, moving from one project to another costs: back to `/` → re-scan the list → click. Three actions and two full page transitions to switch context, repeated all day. A sidebar makes it one click and never loses the list.
 
-**Instruction:** Add a slim left rail (≤200px) at `lg:` and above, with `Timer · Projects · Stats · Settings`. Below `lg:`, collapse to a bottom tab bar (iOS convention, as in Toggl/Tiimo/adidas). Keep `max-w-3xl` on the content column itself — the rail should frame the calm column, not widen it.
+**Why it's wrong:** **Jakob's Law** ([Laws of UX](https://lawsofux.com/jakobs-law/)) — every tool this audience uses daily (Notion, Linear, Height, Todoist, Claude, ChatGPT) puts a persistent project index on the left; users arrive with that model already built. **Hick's Law** — a persistent index removes the search-and-re-find step from every context switch. And NN/g heuristic #6, **Recognition rather than recall**: a visible project list means the user never has to remember what they're tracking.
+
+**Competitors:** [Height](https://mobbin.com/screens/50ae47eb-32c4-4ba4-b252-e259b65d8358) is the closest match to the intended feel — a narrow sidebar with `Inbox / Assigned / Created / Private`, then a **`Favorites` group listing colour-tagged projects** (`● product`, `● design`, `● marketing`, `● engineering`), then `Browse all` and `+ New`. Note how restrained it is: no nesting on the favourites, one level, small type. [Height in dark mode](https://mobbin.com/screens/781b4b24-ed09-4156-835f-269d27e3653b) shows the same list grouped under `Favorites` / `Teams`.
+
+Others worth stealing from: [Asana](https://mobbin.com/screens/38c763ab-33be-448a-83df-91fdea92a9e3) — coloured dots beside every project in the rail. [Todoist web](https://mobbin.com/screens/4f1cd4a3-1475-485c-8df6-329f6589c29a) — note the **selected** item is the only one with a tinted background; tint marks state, not identity. [Linear](https://mobbin.com/screens/3d3a4fae-d824-440a-961b-001c6b715a4a) — `Workspace` / `Your teams` / `Try` group labels in tiny muted caps. [Toggl web](https://mobbin.com/screens/d2f3d349-f46c-4c8a-88e0-966bf3e1d19a) — `TRACK / ANALYZE / MANAGE`, group labels that state the app's model of itself.
+
+**Instruction:**
+1. **Sidebar at `lg:` and above**, 220–240px, `bg-canvas` with a single `--line` right border; content area on `--surface`. Structure, one level deep — resist Height's team/view nesting, Hours has no such hierarchy:
+   ```
+   ⏱  Start timer          ← primary action, top, always visible (see A2)
+   ─────────────
+   ▸ Today
+   ▸ All projects
+   ▸ Stats
+   ─────────────
+   PROJECTS
+     ● Writing the novel        2h 32m
+     ● Ableton practice         2h 08m
+     ● Bouldering log             15m
+     + New project
+   ─────────────
+   ⚙  Settings              ← pinned bottom, as Height/Linear/Todoist
+   ```
+2. **Right-align each project's total in the rail.** This turns the sidebar into a permanent, always-visible accumulation ranking — it delivers a slice of A1 for free, on every screen, without a chart.
+3. **Selected state = tint** (Todoist's pattern): the active project's row gets `s.tint` as its background. This is the one place tint belongs in a list, because there it encodes *state* (you are here), not identity.
+4. **Keep `max-w-3xl` on the content column.** The rail frames the calm column; it must not widen it. This is what preserves the app's character.
+5. **Below `lg:`**, collapse to a bottom tab bar (`Timer · Projects · Stats`) with the project list reachable as a drawer. Do not try to shrink the sidebar.
+6. **The timer screens keep no sidebar.** `/timer` is deliberately full-bleed and modal — that's correct today and should survive the change. Leaving the chrome behind is part of what makes starting a session feel like entering a mode.
+7. **New-user case:** with zero projects the rail is an empty stripe. Show a single dashed `+ Create your first project` in the `PROJECTS` slot rather than an empty group label.
+
+---
+
+### 🟡 A10b. The wordmark is the only thing in the header's left half
+
+**Where:** `AppShell.tsx:11-18`.
+
+**What's wrong:** A static wordmark occupies the most valuable pixel region on screen and does nothing but link to `/`. Once the sidebar (A10) exists the wordmark moves into it, freeing the header for the persistent start affordance (A2) and the running pill.
+
+**Instruction:** Move the wordmark to the sidebar's top. Give the header the `What are you working on?` field + ▶ pattern from [Toggl web](https://mobbin.com/screens/d2f3d349-f46c-4c8a-88e0-966bf3e1d19a), with `Today 2h 14m · This week 9h 30m` beside it.
 
 ---
 
@@ -597,10 +654,18 @@ Small, isolated, and each fixes something actively wrong. `A12.1` in particular 
 
 Do the token changes (`B2`) first and in one commit — every subsequent visual decision depends on the new values, and doing it late means redoing work.
 
-**Phase 3 — The premise**
-`A2` one-click start (row ▶ + persistent header CTA) · `A5` neutral rows · `A9` unified `ProjectCard` · `B1` constant primary colour
+**Phase 3 — Layout and the premise**
+`A10` sidebar · `A10b` header · `A2` one-click start (sidebar CTA + row ▶) · `A5` neutral rows + the colour rule · `A9` unified `ProjectCard` · `B1` constant primary colour
 
-These are one project. `A5` and `A9` restructure `ProjectRow`, and `A2` restructures it again for the ▶ button — do them together or you'll touch the same file three times.
+These are one project, not six tickets. The sidebar (`A10`) comes first because it decides where the start affordance (`A2`) and the project list (`A5`, `A9`) live — building the row work before the shell means rebuilding it after. Sequence within the phase:
+
+1. `B2`'s dot darkening, if not already done in Phase 2 — the sidebar's 8px dots depend on it.
+2. `AppShell` → sidebar + content area, with the project list moved into the rail. Route structure is unchanged; only the shell moves. `/timer` stays outside it.
+3. Apply the colour rule: neutral content rows, `s.dot` marks, tint reserved for sidebar-selected and the full-screen timer.
+4. Extract the unified `ProjectCard` (`A9`) now that there's one canonical row style.
+5. Add the start affordance — sidebar `⏱ Start timer` at top, plus a ▶ on each row.
+
+Expect `AppShell.tsx`, `ProjectRow.tsx`, `ProjectDirectory.tsx` and `App.tsx` to all change; budget for it as one piece of work.
 
 **Phase 4 — The reward loop**
 `A1` accumulation views · day-grouped sessions with subtotals · streaks
@@ -709,6 +774,7 @@ Toggl Track — [iOS list](https://mobbin.com/screens/e2898c81-c881-4ea0-9ed3-5c
 Focus — [Opal session](https://mobbin.com/screens/ff6f576c-2e5d-4fbd-ad98-599b618879ce) · [Opal snooze](https://mobbin.com/screens/e9ba5cd9-e561-4326-b311-29d0131599f1) · [Opal blocks](https://mobbin.com/screens/3ff358d2-933c-4c21-850a-a337adac8d70) · [Tiimo focus](https://mobbin.com/screens/c3fc7fe3-d701-4586-9748-9746be5d6864) · [Tiimo Live Activity](https://mobbin.com/screens/08174296-6797-414b-ac9d-fad2e80ce106) · [Life Reset](https://mobbin.com/screens/a15a78ef-29e5-4468-9c51-a779802e42cb)
 Trackers — [ClickUp](https://mobbin.com/screens/f370df61-e511-4fc2-b93d-4653f9512908) · [Bonsai](https://mobbin.com/screens/058b6e77-b2ff-4c95-936e-1c159277937e) · [Jobber](https://mobbin.com/screens/611f61f7-4a7e-4144-93c8-e095c0e8529f)
 Accumulation — [Streaks](https://mobbin.com/screens/d900f537-9a31-4f00-9c2f-a6772582f762) · [Todoist](https://mobbin.com/screens/e1fbf825-ec5c-49a7-a306-a3c35fd09439) · [AllTrails](https://mobbin.com/screens/871e4811-d0b9-4c92-94c2-2b58c7ce2c5a) · [adidas Running](https://mobbin.com/screens/9d27ac65-a9fa-4bad-98e6-3b48462e1337) · [Open](https://mobbin.com/screens/a9a3f387-4d20-410c-9f06-3f3bb2b90552) · [Done](https://mobbin.com/screens/f850cf48-7055-4b06-8e9e-78d6aad19876)
+Sidebar / colour-tagged index (A10, A5) — [Height sidebar](https://mobbin.com/screens/50ae47eb-32c4-4ba4-b252-e259b65d8358) · [Height dark](https://mobbin.com/screens/781b4b24-ed09-4156-835f-269d27e3653b) · [Height detail panel](https://mobbin.com/screens/d8c3a3fa-89c0-42bd-bc5a-d221e5d183b3) · [Asana coloured dots](https://mobbin.com/screens/38c763ab-33be-448a-83df-91fdea92a9e3) · [Todoist selected-row tint](https://mobbin.com/screens/4f1cd4a3-1475-485c-8df6-329f6589c29a) · [Linear group labels](https://mobbin.com/screens/3d3a4fae-d824-440a-961b-001c6b715a4a) · [ClickUp spaces](https://mobbin.com/screens/07a57d1a-5d38-4e9a-96a3-be69834845b9) · [ChatGPT project colour picker](https://mobbin.com/screens/6ab7cfa3-7e8c-498a-9435-63523e44e7cb)
 Out of niche — [Relume delete](https://mobbin.com/screens/4bc93d85-683e-4461-8e1a-fd1b519f240d) · [Cloudflare type-to-confirm](https://mobbin.com/screens/aa928ac1-4a1d-4b8c-9ccb-be35211cdca8) · [Lindy delete](https://mobbin.com/screens/541ad8e0-1d7d-441b-bbf7-daf3e59e76d3) · [Perplexity delete](https://mobbin.com/screens/b0890563-72e1-4433-a114-6d6a388b05ce) · [AutoSend delete](https://mobbin.com/screens/1944ee45-58ef-4678-b6cb-a0e0f60fe9de) · [Apple Mail swipe](https://mobbin.com/screens/d0210273-07bd-4e97-a3d1-6db6d36f9597) · [The Atlantic swipe](https://mobbin.com/screens/e97a2ae1-ef94-4f8d-bdfb-f85b325a9936) · [Linktree edit mode](https://mobbin.com/screens/403197c2-50fe-4c13-b82b-f15d81f019e2) · [Amie](https://mobbin.com/screens/fdd714e9-13b9-48ad-965f-4d93f147ba8f) · [monday.com](https://mobbin.com/screens/e132bb62-371c-4419-af64-fa65ef34c343)
 
 **Platform guidelines**
