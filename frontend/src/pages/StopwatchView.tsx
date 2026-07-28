@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -14,6 +14,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ChevronDown, PauseIcon, PlayIcon, StopIcon } from "../components/Icons";
 import { toast } from "../components/Toast";
 import { useLiveElapsed } from "../hooks/useLiveElapsed";
+import { useShortcuts } from "../hooks/useShortcuts";
 import { swatch } from "../theme/palette";
 import { formatDuration, formatElapsed, formatTimeOfDay } from "../utils/time";
 
@@ -71,6 +72,19 @@ export function StopwatchView({ session }: { session: Session }) {
       },
     });
   }
+
+  // Space and Escape only mean something while a timer is on screen, so they
+  // are bound here rather than globally.
+  useShortcuts(
+    useMemo(
+      () => [
+        { key: " ", run: togglePause },
+        { key: "Escape", run: () => navigate("/") },
+      ],
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [running, session.id]
+    )
+  );
 
   return (
     <div

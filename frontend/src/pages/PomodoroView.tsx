@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -22,6 +22,7 @@ import {
 import { RoundDots, TimerRing } from "../components/TimerRing";
 import { toast } from "../components/Toast";
 import { useLiveElapsed } from "../hooks/useLiveElapsed";
+import { useShortcuts } from "../hooks/useShortcuts";
 import { usePomodoro } from "../store/pomodoro";
 import { PALETTE, swatch } from "../theme/palette";
 import { useTicker } from "../store/ticker";
@@ -195,6 +196,17 @@ export function PomodoroView() {
   const filledDots =
     pomo.phase === "long" ? pomo.config.rounds : pomo.completedWork % pomo.config.rounds;
   const fraction = phaseSeconds > 0 ? Math.max(0, remaining) / phaseSeconds : 0;
+
+  useShortcuts(
+    useMemo(
+      () => [
+        { key: " ", run: togglePause },
+        { key: "Escape", run: () => navigate("/") },
+      ],
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [isWork, paused, pomo.sessionId]
+    )
+  );
 
   return (
     <div

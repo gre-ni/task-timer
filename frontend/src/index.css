@@ -13,7 +13,9 @@
   --ink: #1f1c19; /* 16.3:1 */
   --muted: #5e5953; /* 6.6:1  — secondary text */
   --faint: #77726a; /* 4.6:1  — tertiary text, still readable */
-  --primary: #232019;
+  /* Aliased, not merely similar: --primary was #232019 against --ink #1f1c19,
+     a four-unit difference nobody can perceive and everybody has to maintain. */
+  --primary: var(--ink);
   --primary-fg: #fbfaf8;
   /* Reserved for destructive actions and error state — never a decorative hue.
      5.4:1 on --surface; the on-ink step is 8.9:1 for toasts. */
@@ -67,6 +69,21 @@ body {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
   border-radius: inherit;
+}
+
+/* WCAG 2.3.3. Everything here is decorative motion — fades, the dialog's
+   scale, the toast's slide, the progress ring's sweep — so honouring the
+   preference costs nothing and removes all of it. Framer Motion reads the
+   same media query through its own reducedMotion setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Tabular figures so the ticking clock doesn't shift width. */

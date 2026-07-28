@@ -5,6 +5,9 @@ import type {
 } from "react";
 import { createContext, useContext, useId } from "react";
 
+import { useMediaQuery } from "../hooks/useMediaQuery";
+import { SearchIcon } from "./Icons";
+
 const inputClass =
   "w-full rounded-xl border border-line-strong bg-surface px-3.5 h-11 text-sm transition-colors focus:border-ink placeholder:text-faint";
 
@@ -64,5 +67,40 @@ export function Field({
         {children}
       </div>
     </FieldIdContext.Provider>
+  );
+}
+
+/**
+ * The app's search box. One input implementation, one focus treatment — the
+ * directory and the start flow each hand-rolled their own with different
+ * heights, radii and focus colours.
+ *
+ * The placeholder shortens on narrow screens rather than being clipped
+ * mid-word, which is what "Search projects…" did at 320px.
+ */
+export function SearchInput({
+  placeholder,
+  shortPlaceholder,
+  className = "",
+  ...rest
+}: InputHTMLAttributes<HTMLInputElement> & {
+  placeholder: string;
+  shortPlaceholder: string;
+}) {
+  const narrow = useMediaQuery("(max-width: 639px)");
+  return (
+    <div className="relative flex-1">
+      <SearchIcon
+        width={18}
+        height={18}
+        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-faint pointer-events-none"
+      />
+      <TextInput
+        type="search"
+        placeholder={narrow ? shortPlaceholder : placeholder}
+        className={`rounded-full pl-10 pr-4 ${className}`}
+        {...rest}
+      />
+    </div>
   );
 }

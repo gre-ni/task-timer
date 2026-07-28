@@ -17,7 +17,9 @@ export function SessionRow({
   const live = session.status !== "completed";
   return (
     <div className="group flex items-center gap-3 py-3 border-b border-line last:border-0">
-      <div className="w-24 shrink-0">
+      {/* Right-aligned with a floor rather than a fixed 96px: the old column
+          truncated "12h 05m" in some fonts and wasted the space for "34s". */}
+      <div className="min-w-[5.5rem] shrink-0 text-right">
         <span className="tnum font-semibold">
           {formatDuration(session.elapsed_seconds)}
         </span>

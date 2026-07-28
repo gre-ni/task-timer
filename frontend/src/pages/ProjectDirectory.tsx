@@ -5,7 +5,8 @@ import { useProjects } from "../api/hooks";
 import type { ProjectSort } from "../api/types";
 import { Button } from "../components/Button";
 import { EmptyState } from "../components/EmptyState";
-import { PlusIcon, SearchIcon } from "../components/Icons";
+import { SearchInput } from "../components/Field";
+import { PlusIcon } from "../components/Icons";
 import { ProjectFormModal } from "../components/ProjectFormModal";
 import { ProjectRow } from "../components/ProjectRow";
 import { SortMenu } from "../components/SortMenu";
@@ -44,30 +45,25 @@ export function ProjectDirectory() {
         </div>
         {/* The rail owns this action on desktop; below lg the rail is hidden,
             so the page keeps its own CTA rather than losing it entirely. */}
+        {/* Same action as the detail page's, so the same size. */}
         <Button
           variant="primary"
-          size="lg"
           onClick={() => navigate("/start")}
-          className="shadow-soft lg:hidden"
+          className="shadow-soft lg:hidden shrink-0 whitespace-nowrap"
         >
           Start timer
         </Button>
       </div>
 
       <div className="flex items-center gap-2.5">
-        <div className="relative flex-1">
-          <SearchIcon
-            width={18}
-            height={18}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-faint"
-          />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search projects…"
-            className="w-full rounded-full border border-line bg-surface pl-10 pr-4 h-10 text-sm outline-none focus:border-ink/20 placeholder:text-faint transition-colors"
-          />
-        </div>
+        <SearchInput
+          data-search
+          aria-label="Search projects"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search projects…"
+          shortPlaceholder="Search"
+        />
         <SortMenu value={sort} onChange={setSort} />
         <Button
           variant="subtle"
@@ -77,7 +73,7 @@ export function ProjectDirectory() {
           aria-label="New project"
         >
           <PlusIcon width={18} height={18} />
-          <span className="hidden sm:inline">New</span>
+          <span>New</span>
         </Button>
       </div>
 

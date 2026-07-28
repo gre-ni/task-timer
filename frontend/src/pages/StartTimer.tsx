@@ -5,17 +5,18 @@ import { useMeta, useProjects, useStartTimer } from "../api/hooks";
 import type { Project } from "../api/types";
 import { Button } from "../components/Button";
 import { Chip } from "../components/Chip";
+import { SearchInput } from "../components/Field";
 import { projectIcon } from "../components/projectIcons";
 import {
   BackIcon,
   PlayIcon,
   PlusIcon,
   PomodoroIcon,
-  SearchIcon,
   StopwatchIcon,
 } from "../components/Icons";
 import { ProjectFormModal } from "../components/ProjectFormModal";
 import { Segmented } from "../components/Segmented";
+import { useLastProject } from "../store/lastProject";
 import { usePomodoro } from "../store/pomodoro";
 import { swatch } from "../theme/palette";
 import { formatTotal } from "../utils/time";
@@ -69,6 +70,7 @@ export function StartTimer() {
   const start = useStartTimer();
   const { data: meta } = useMeta();
   const pomodoro = usePomodoro();
+  const setLastProject = useLastProject((s) => s.setLast);
 
   const d = meta?.pomodoro_defaults;
   const [cfg, setCfg] = useState({ work: 25, short: 5, long: 15, rounds: 4 });
@@ -94,6 +96,7 @@ export function StartTimer() {
     } catch {
       return; // reported by the mutation cache; don't navigate to a dead screen
     }
+    setLastProject(projectId);
     navigate("/timer");
   }
 
@@ -113,6 +116,7 @@ export function StartTimer() {
       pomodoro.reset();
       return;
     }
+    setLastProject(projectId);
     navigate("/timer");
   }
 
@@ -121,10 +125,10 @@ export function StartTimer() {
     return (
       <div className="space-y-6 max-w-xl mx-auto">
         <button
-          onClick={() => navigate(-1)}
+          onClick={() => navigate("/")}
           className="inline-flex items-center gap-1 text-muted hover:text-ink text-sm"
         >
-          <BackIcon width={18} height={18} /> Back
+          <BackIcon width={18} height={18} /> All projects
         </button>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
@@ -135,20 +139,14 @@ export function StartTimer() {
           </p>
         </div>
 
-        <div className="relative">
-          <SearchIcon
-            width={18}
-            height={18}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-faint"
-          />
-          <input
-            autoFocus
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search or filter projects…"
-            className="w-full rounded-full border border-line bg-surface pl-10 pr-4 h-11 text-sm outline-none focus:border-ink/20 placeholder:text-faint"
-          />
-        </div>
+        <SearchInput
+          autoFocus
+          aria-label="Search projects"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search or filter projects…"
+          shortPlaceholder="Search"
+        />
 
         <div className="space-y-2 max-h-[46vh] overflow-auto pr-1">
           {filtered.map((p) => {

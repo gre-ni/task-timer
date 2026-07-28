@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useStartTimer } from "../api/hooks";
+import { useLastProject } from "../store/lastProject";
 import { usePomodoro } from "../store/pomodoro";
 
 /**
@@ -15,6 +16,7 @@ export function useQuickStart() {
   const navigate = useNavigate();
   const start = useStartTimer();
   const resetPomodoro = usePomodoro((s) => s.reset);
+  const setLast = useLastProject((s) => s.setLast);
 
   const quickStart = useCallback(
     async (projectId: number | null) => {
@@ -28,9 +30,10 @@ export function useQuickStart() {
         // navigating to /timer with no running timer would show an empty screen.
         return;
       }
+      setLast(projectId);
       navigate("/timer");
     },
-    [navigate, resetPomodoro, start]
+    [navigate, resetPomodoro, setLast, start]
   );
 
   return { quickStart, isStarting: start.isPending };

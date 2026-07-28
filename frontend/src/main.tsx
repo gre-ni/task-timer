@@ -3,6 +3,7 @@ import {
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
+import { MotionConfig } from "framer-motion";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
@@ -24,6 +25,13 @@ const queryClient = new QueryClient({
   // screen that looks frozen with no idea anything went wrong.
   mutationCache: new MutationCache({
     onError: (error, variables, _onMutateResult, mutation) => {
+      // An open dialog marks everything outside it aria-hidden, the toast
+      // viewport included — so this toast would be invisible to assistive
+      // technology exactly when it matters. Those forms render the failure
+      // inline instead (see FormError), and a second copy in the corner
+      // would only be noise.
+      if (document.querySelector('[role="dialog"]')) return;
+
       toast({
         tone: "error",
         title: mutation.meta?.errorTitle ?? "Something went wrong",
@@ -48,6 +56,9 @@ const queryClient = new QueryClient({
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
+    {/* Framer Motion ran unconditionally; "user" defers to the OS setting so
+        the CSS rule in index.css and the JS animations agree. */}
+    <MotionConfig reducedMotion="user">
     <QueryClientProvider client={queryClient}>
       <BrowserRouter
         future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
@@ -56,5 +67,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <Toaster />
       </BrowserRouter>
     </QueryClientProvider>
+    </MotionConfig>
   </React.StrictMode>
 );

@@ -5,6 +5,7 @@ import type { Project } from "../api/types";
 import { Button } from "./Button";
 import { ColorPicker } from "./ColorPicker";
 import { Field, TextArea, TextInput } from "./Field";
+import { FormError } from "./FormError";
 import { IconPicker } from "./IconPicker";
 import { Modal } from "./Modal";
 import { toast } from "./Toast";
@@ -24,12 +25,14 @@ export function ProjectFormModal({
   const [icon, setIcon] = useState(DEFAULT_ICON_KEY);
   const [description, setDescription] = useState("");
   const create = useCreateProject();
+  const [error, setError] = useState<unknown>(null);
 
   const reset = () => {
     setName("");
     setColor("sky");
     setIcon(DEFAULT_ICON_KEY);
     setDescription("");
+    setError(null);
     create.reset();
   };
 
@@ -41,6 +44,7 @@ export function ProjectFormModal({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
+    setError(null);
     try {
       const project = await create.mutateAsync({
         name: name.trim(),
@@ -51,9 +55,9 @@ export function ProjectFormModal({
       toast({ title: `${project.name} created` });
       onCreated?.(project);
       close();
-    } catch {
-      // Reported by the mutation cache; hold the dialog open so the form the
-      // user filled in survives and Create can be pressed again.
+    } catch (err) {
+      // Held open so the form the user filled in survives a failed save.
+      setError(err);
     }
   };
 
@@ -93,6 +97,7 @@ export function ProjectFormModal({
             maxLength={280}
           />
         </Field>
+        <FormError error={error} />
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="ghost" onClick={close}>
             Cancel

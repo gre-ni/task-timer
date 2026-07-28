@@ -5,6 +5,7 @@ import type { Project } from "../api/types";
 import { Button } from "./Button";
 import { ColorPicker } from "./ColorPicker";
 import { Field, TextArea, TextInput } from "./Field";
+import { FormError } from "./FormError";
 import { IconPicker } from "./IconPicker";
 import { Modal } from "./Modal";
 import { toast } from "./Toast";
@@ -23,10 +24,12 @@ export function EditProjectModal({
   const [icon, setIcon] = useState(project.icon);
   const [description, setDescription] = useState(project.description ?? "");
   const update = useUpdateProject(project.id);
+  const [error, setError] = useState<unknown>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
+    setError(null);
     try {
       await update.mutateAsync({
         name: name.trim(),
@@ -36,8 +39,9 @@ export function EditProjectModal({
       });
       toast({ title: "Project saved" });
       onClose();
-    } catch {
-      // Reported by the mutation cache; keep the edits on screen to retry.
+    } catch (err) {
+      // Kept on screen so the edits survive a failed save.
+      setError(err);
     }
   };
 
@@ -72,6 +76,7 @@ export function EditProjectModal({
             maxLength={280}
           />
         </Field>
+        <FormError error={error} />
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancel

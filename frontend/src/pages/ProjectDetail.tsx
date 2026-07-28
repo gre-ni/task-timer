@@ -15,6 +15,7 @@ import type { Session } from "../api/types";
 import { Button } from "../components/Button";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { DurationModal } from "../components/DurationModal";
+import { EmptyState } from "../components/EmptyState";
 import { EditProjectModal } from "../components/EditProjectModal";
 import {
   BackIcon,
@@ -255,9 +256,15 @@ export function ProjectDetail() {
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-line py-12 text-center text-muted text-sm">
-            No sessions yet. Start a timer or add time manually.
-          </div>
+          <EmptyState
+            title="No sessions yet"
+            subtitle="Start a timer, or add time you've already put in."
+            action={
+              <Button variant="outline" onClick={() => setAddTime(true)}>
+                <PlusIcon width={18} height={18} /> Add time
+              </Button>
+            }
+          />
         )}
       </div>
 

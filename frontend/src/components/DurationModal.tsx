@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "./Button";
 import { Field, TextArea, TextInput } from "./Field";
+import { FormError } from "./FormError";
 import { Modal } from "./Modal";
 
 /** Add or edit a duration (hours + minutes) with an optional note. */
@@ -28,6 +29,7 @@ export function DurationModal({
   );
   const [note, setNote] = useState(initialNote);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<unknown>(null);
 
   // The modal stays mounted between openings, so without this it reopens
   // showing whatever the user typed and then cancelled.
@@ -37,6 +39,7 @@ export function DurationModal({
     setMinutes(Math.round((initialSeconds % 3600) / 60));
     setNote(initialNote);
     setSaving(false);
+    setError(null);
   }, [open, initialSeconds, initialNote]);
 
   const totalSeconds = hours * 3600 + minutes * 60;
@@ -47,13 +50,14 @@ export function DurationModal({
     e.preventDefault();
     if (totalSeconds <= 0) return;
     setSaving(true);
+    setError(null);
     try {
       await onSubmit(totalSeconds, note.trim());
       onClose();
-    } catch {
-      // The mutation cache reports the failure as a toast. Keep the dialog
-      // open with the user's values intact so Save can simply be pressed
-      // again — closing here would silently discard what they typed.
+    } catch (err) {
+      setError(err);
+      // Held open with the user's values intact so Save can simply be
+      // pressed again — closing here would silently discard what they typed.
     } finally {
       setSaving(false);
     }
@@ -96,6 +100,7 @@ export function DurationModal({
             placeholder="What did you work on?"
           />
         </Field>
+        <FormError error={error} />
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancel

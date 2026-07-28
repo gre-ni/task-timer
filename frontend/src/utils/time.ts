@@ -2,14 +2,25 @@ function pad(n: number): string {
   return n < 10 ? `0${n}` : String(n);
 }
 
-/** Big stopwatch display: "H:MM:SS" (or "MM:SS" under an hour). */
+/**
+ * Big stopwatch display: "MM:SS", or "H:MM:SS" past the hour.
+ *
+ * Minutes are padded so the width holds steady as the clock runs — unpadded,
+ * it gained a character at ten minutes and, with tnum on, visibly shoved the
+ * centred layout sideways mid-session. The countdown pads the same way, so the
+ * two modes read alike at the same magnitude.
+ *
+ * The audit asked for a full "00:04:32" in both. That removes the one
+ * remaining reflow, at the hour mark, but costs a permanent leading "00:" on
+ * every 25-minute pomodoro — a constant price for a once-an-hour problem.
+ */
 export function formatElapsed(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
   const hours = Math.floor(s / 3600);
   const minutes = Math.floor((s % 3600) / 60);
   const seconds = s % 60;
   if (hours > 0) return `${hours}:${pad(minutes)}:${pad(seconds)}`;
-  return `${minutes}:${pad(seconds)}`;
+  return `${pad(minutes)}:${pad(seconds)}`;
 }
 
 /** Countdown clock for Pomodoro: always "MM:SS". */
@@ -31,14 +42,20 @@ export function formatTotal(totalSeconds: number): string {
   return `${hours}h ${minutes}m`;
 }
 
-/** Session duration label: "1h 05m", "12m", "34s". */
+/**
+ * Session duration label: "1h 5m", "12m", "34s".
+ *
+ * One grammar with formatTotal — unpadded, unit-suffixed, at most two units.
+ * A project total used to read "1h 5m" while a session directly beneath it
+ * read "1h 05m": the same unit, on the same screen, in two grammars.
+ */
 export function formatDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
   const hours = Math.floor(s / 3600);
   const minutes = Math.floor((s % 3600) / 60);
   const seconds = s % 60;
-  if (hours > 0) return `${hours}h ${pad(minutes)}m`;
-  if (minutes > 0) return `${minutes}m ${pad(seconds)}s`;
+  if (hours > 0) return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+  if (minutes > 0) return seconds > 0 ? `${minutes}m ${seconds}s` : `${minutes}m`;
   return `${seconds}s`;
 }
 

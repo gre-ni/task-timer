@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { AppShell } from "./components/AppShell";
+import { GlobalShortcuts } from "./components/GlobalShortcuts";
 import { ProjectDetail } from "./pages/ProjectDetail";
 import { ProjectDirectory } from "./pages/ProjectDirectory";
 import { Stats } from "./pages/Stats";
@@ -19,6 +20,8 @@ export function App() {
   useTimerTitle();
 
   return (
+    <>
+      <GlobalShortcuts />
     <Routes>
       {/* Full-screen timer lives outside the shell chrome. */}
       <Route path="/timer" element={<TimerScreen />} />
@@ -57,5 +60,6 @@ export function App() {
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }
