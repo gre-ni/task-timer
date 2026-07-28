@@ -6,8 +6,16 @@ import type { Project } from "../api/types";
 import { Button } from "../components/Button";
 import { Chip } from "../components/Chip";
 import { projectIcon } from "../components/projectIcons";
-import { BackIcon, ClockIcon, PlusIcon, SearchIcon } from "../components/Icons";
+import {
+  BackIcon,
+  PlayIcon,
+  PlusIcon,
+  PomodoroIcon,
+  SearchIcon,
+  StopwatchIcon,
+} from "../components/Icons";
 import { ProjectFormModal } from "../components/ProjectFormModal";
+import { Segmented } from "../components/Segmented";
 import { usePomodoro } from "../store/pomodoro";
 import { swatch } from "../theme/palette";
 import { formatTotal } from "../utils/time";
@@ -56,6 +64,7 @@ export function StartTimer() {
   const [q, setQ] = useState("");
   const { data: projects } = useProjects({ sort: "recent" });
   const [chosen, setChosen] = useState<Chosen>(null);
+  const [mode, setMode] = useState<"stopwatch" | "pomodoro">("stopwatch");
   const [showNew, setShowNew] = useState(false);
   const start = useStartTimer();
   const { data: meta } = useMeta();
@@ -202,78 +211,96 @@ export function StartTimer() {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <button
-          onClick={startStopwatch}
-          disabled={start.isPending}
-          className="text-left rounded-2xl border border-line bg-surface p-5 hover:shadow-lift transition-all disabled:opacity-60"
-          style={{ backgroundColor: s.tint }}
-        >
-          <ClockIcon width={26} height={26} className="text-ink/70" />
-          <div className="mt-4 font-semibold text-lg">Stopwatch</div>
-          <div className="text-muted text-sm mt-1">
+      {/* One control to choose the mode, one panel that swaps beneath it, and
+          one Start button shared by both — so the two modes are genuinely
+          parallel rather than two competing cards. */}
+      <Segmented
+        label="Timer mode"
+        value={mode}
+        onChange={setMode}
+        options={[
+          {
+            value: "stopwatch",
+            label: "Stopwatch",
+            icon: <StopwatchIcon width={17} />,
+          },
+          {
+            value: "pomodoro",
+            label: "Pomodoro",
+            icon: <PomodoroIcon width={17} />,
+          },
+        ]}
+      />
+
+      <div
+        // Floored at the taller mode's natural height so switching between
+        // them doesn't move the Start button under the user's cursor.
+        className="rounded-2xl border border-line p-5 min-h-[15.5rem]"
+        style={{ backgroundColor: s.tint }}
+      >
+        {mode === "stopwatch" ? (
+          <p className="text-muted text-sm">
             Just start counting. Pause, resume, stop whenever — the time is
             logged.
-          </div>
-        </button>
-
-        <div className="rounded-2xl border border-line bg-surface p-5">
-          <div className="flex h-[26px] items-center">
-            <span className="text-xl">🍅</span>
-          </div>
-          <div className="mt-4 font-semibold text-lg">Pomodoro</div>
-          <div className="text-muted text-sm mt-1">
-            Focus in set chunks with breaks.
-          </div>
-          <div className="mt-4 space-y-3 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-muted">Focus</span>
-              <Stepper
-                value={cfg.work}
-                onChange={(v) => setCfg({ ...cfg, work: v })}
-                suffix="min"
-                max={120}
-              />
+          </p>
+        ) : (
+          <>
+            <p className="text-muted text-sm">
+              Focus in set chunks with breaks.
+            </p>
+            <div className="mt-4 space-y-3 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-muted">Focus</span>
+                <Stepper
+                  value={cfg.work}
+                  onChange={(v) => setCfg({ ...cfg, work: v })}
+                  suffix="min"
+                  max={120}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted">Short break</span>
+                <Stepper
+                  value={cfg.short}
+                  onChange={(v) => setCfg({ ...cfg, short: v })}
+                  suffix="min"
+                  max={60}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted">Long break</span>
+                <Stepper
+                  value={cfg.long}
+                  onChange={(v) => setCfg({ ...cfg, long: v })}
+                  suffix="min"
+                  max={60}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted">Rounds</span>
+                <Stepper
+                  value={cfg.rounds}
+                  onChange={(v) => setCfg({ ...cfg, rounds: v })}
+                  suffix="×"
+                  min={1}
+                  max={12}
+                />
+              </div>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-muted">Short break</span>
-              <Stepper
-                value={cfg.short}
-                onChange={(v) => setCfg({ ...cfg, short: v })}
-                suffix="min"
-                max={60}
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-muted">Long break</span>
-              <Stepper
-                value={cfg.long}
-                onChange={(v) => setCfg({ ...cfg, long: v })}
-                suffix="min"
-                max={60}
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-muted">Rounds</span>
-              <Stepper
-                value={cfg.rounds}
-                onChange={(v) => setCfg({ ...cfg, rounds: v })}
-                suffix="×"
-                min={1}
-                max={12}
-              />
-            </div>
-          </div>
-          <Button
-            variant="primary"
-            className="w-full mt-5"
-            onClick={startPomodoro}
-            disabled={start.isPending}
-          >
-            Start focus
-          </Button>
-        </div>
+          </>
+        )}
       </div>
+
+      <Button
+        variant="primary"
+        size="lg"
+        className="w-full"
+        onClick={mode === "stopwatch" ? startStopwatch : startPomodoro}
+        disabled={start.isPending}
+      >
+        <PlayIcon width={18} height={18} />
+        {start.isPending ? "Starting…" : "Start"}
+      </Button>
     </div>
   );
 }

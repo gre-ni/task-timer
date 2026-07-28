@@ -20,8 +20,12 @@ interface PomodoroState {
   paused: boolean;
   breakEndsAt: number | null; // epoch ms while a break is running
   breakRemaining: number | null; // seconds while a break is paused
+  /** Seconds granted to the *current* phase only, via "+1 min". Cleared on
+   *  every phase change, so it never leaks into the configured length. */
+  phaseBonusSeconds: number;
 
   begin: (config: PomodoroConfig, projectId: number | null) => void;
+  addPhaseTime: (seconds: number) => void;
   setSession: (id: number | null) => void;
   startBreak: (phase: "short" | "long", seconds: number) => void;
   startWork: () => void;
@@ -46,6 +50,7 @@ export const usePomodoro = create<PomodoroState>()(
       paused: false,
       breakEndsAt: null,
       breakRemaining: null,
+      phaseBonusSeconds: 0,
 
       begin: (config, projectId) =>
         set({
@@ -58,7 +63,10 @@ export const usePomodoro = create<PomodoroState>()(
           paused: false,
           breakEndsAt: null,
           breakRemaining: null,
+          phaseBonusSeconds: 0,
         }),
+      addPhaseTime: (seconds) =>
+        set((s) => ({ phaseBonusSeconds: s.phaseBonusSeconds + seconds })),
       setSession: (id) => set({ sessionId: id }),
       startBreak: (phase, seconds) =>
         set({
@@ -67,6 +75,7 @@ export const usePomodoro = create<PomodoroState>()(
           paused: false,
           breakEndsAt: Date.now() + seconds * 1000,
           breakRemaining: null,
+          phaseBonusSeconds: 0,
         }),
       startWork: () =>
         set({
@@ -75,6 +84,7 @@ export const usePomodoro = create<PomodoroState>()(
           paused: false,
           breakEndsAt: null,
           breakRemaining: null,
+          phaseBonusSeconds: 0,
         }),
       incCompleted: () => set((s) => ({ completedWork: s.completedWork + 1 })),
       pauseBreak: (remaining) =>
@@ -92,6 +102,7 @@ export const usePomodoro = create<PomodoroState>()(
           paused: false,
           breakEndsAt: null,
           breakRemaining: null,
+          phaseBonusSeconds: 0,
         }),
     }),
     { name: "pomodoro-state" }

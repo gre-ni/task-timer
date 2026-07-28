@@ -1,36 +1,75 @@
 import { motion } from "framer-motion";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { useProjects, useTimerAction } from "../api/hooks";
+import {
+  useDeleteSession,
+  useDiscardTimer,
+  useProjects,
+  useTimerAction,
+} from "../api/hooks";
 import type { Session } from "../api/types";
 import { Chip } from "../components/Chip";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ChevronDown, PauseIcon, PlayIcon, StopIcon } from "../components/Icons";
+import { toast } from "../components/Toast";
 import { useLiveElapsed } from "../hooks/useLiveElapsed";
 import { swatch } from "../theme/palette";
-import { formatElapsed } from "../utils/time";
+import { formatDuration, formatElapsed, formatTimeOfDay } from "../utils/time";
+
+/** Below this, a discard can't lose anything worth confirming. */
+const CONFIRM_DISCARD_SECONDS = 60;
 
 export function StopwatchView({ session }: { session: Session }) {
   const navigate = useNavigate();
   const elapsed = useLiveElapsed(session);
   const action = useTimerAction();
+  const discard = useDiscardTimer();
+  const removeLogged = useDeleteSession();
   const { data: projects } = useProjects();
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   const project = session.project_id
     ? projects?.find((p) => p.id === session.project_id)
     : null;
   const s = swatch(project?.color);
   const running = session.status === "running";
+  const leaveTo = project ? `/projects/${project.id}` : "/";
 
-  async function togglePause() {
-    await action.mutateAsync({
-      id: session.id,
-      action: running ? "pause" : "resume",
-    });
+  function togglePause() {
+    // Not awaited and not disabled: the cache update in onMutate has already
+    // flipped the icon and frozen the clock.
+    action.mutate({ id: session.id, action: running ? "pause" : "resume" });
   }
 
   async function stop() {
-    await action.mutateAsync({ id: session.id, action: "stop" });
-    navigate(project ? `/projects/${project.id}` : "/");
+    let logged: Session;
+    try {
+      logged = await action.mutateAsync({ id: session.id, action: "stop" });
+    } catch {
+      return; // reported by the mutation cache; stay on the timer
+    }
+    navigate(leaveTo);
+    // Undoing a log means removing what was just written, not writing more.
+    toast({
+      title: `${formatDuration(logged.elapsed_seconds)} logged${
+        project ? ` to ${project.name}` : ""
+      }`,
+      action: {
+        label: "Undo",
+        onClick: () => removeLogged.mutate(logged.id),
+      },
+    });
+  }
+
+  function doDiscard() {
+    discard.mutate(session.id, {
+      onSuccess: () => {
+        setConfirmDiscard(false);
+        navigate(leaveTo);
+        toast({ title: "Timer discarded — nothing was logged" });
+      },
+    });
   }
 
   return (
@@ -70,16 +109,23 @@ export function StopwatchView({ session }: { session: Session }) {
           {formatElapsed(elapsed)}
         </motion.div>
 
-        {!running && (
-          <div className="text-ink/70 text-sm">Paused</div>
-        )}
+        {/* A stopwatch has no end, so a progress bar would be meaningless.
+            Saying when it started is the cheap honest answer to "is this
+            actually running, and since when?" */}
+        <div className="text-ink/70 text-sm tnum" aria-live="polite">
+          {running ? (
+            <>Started {formatTimeOfDay(session.start_time)}</>
+          ) : (
+            <>Paused · started {formatTimeOfDay(session.start_time)}</>
+          )}
+        </div>
 
         <div className="flex items-center gap-5 mt-12">
           <button
             onClick={togglePause}
-            disabled={action.isPending}
-            className="h-16 w-16 rounded-full bg-surface shadow-lift flex items-center justify-center text-ink hover:scale-105 active:scale-95 transition-transform disabled:opacity-50"
+            className="h-16 w-16 rounded-full bg-surface shadow-lift flex items-center justify-center text-ink hover:scale-105 active:scale-95 transition-transform"
             title={running ? "Pause" : "Resume"}
+            aria-label={running ? "Pause" : "Resume"}
           >
             {running ? (
               <PauseIcon width={24} height={24} />
@@ -98,7 +144,39 @@ export function StopwatchView({ session }: { session: Session }) {
             <span className="font-medium">Finish &amp; log</span>
           </button>
         </div>
+
+        {/* Deliberately not a button. Opal and Toggl both rank the escape
+            hatch below the committing pair as plain text, so it is reachable
+            without ever competing with Finish. */}
+        <button
+          onClick={() =>
+            elapsed >= CONFIRM_DISCARD_SECONDS
+              ? setConfirmDiscard(true)
+              : doDiscard()
+          }
+          className="mt-8 text-sm text-danger hover:underline rounded px-2 py-1"
+        >
+          Discard without logging
+        </button>
       </div>
+
+      <ConfirmDialog
+        open={confirmDiscard}
+        onOpenChange={setConfirmDiscard}
+        title="Discard this timer?"
+        description={
+          <>
+            <strong className="text-ink font-semibold tnum">
+              {formatDuration(elapsed)}
+            </strong>{" "}
+            will be thrown away rather than logged. This cannot be undone.
+          </>
+        }
+        confirmLabel="Discard"
+        tone="danger"
+        busy={discard.isPending}
+        onConfirm={doDiscard}
+      />
     </div>
   );
 }

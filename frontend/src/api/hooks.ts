@@ -194,21 +194,102 @@ export function useStartTimer() {
   });
 }
 
-function invalidateAfterTimerChange(qc: ReturnType<typeof useQueryClient>) {
+type TimerActionName = "pause" | "resume" | "stop";
+
+function invalidateAfterTimerChange(
+  qc: ReturnType<typeof useQueryClient>,
+  action: TimerActionName
+) {
   qc.invalidateQueries({ queryKey: ["timer", "active"] });
+  // Only stopping changes any total. Pausing used to refetch the project
+  // list, every session list and the stats — the whole app — for a state
+  // change that affects one row.
+  if (action !== "stop") return;
   qc.invalidateQueries({ queryKey: ["projects"] });
   qc.invalidateQueries({ queryKey: ["project"] });
   qc.invalidateQueries({ queryKey: ["sessions"] });
   qc.invalidateQueries({ queryKey: ["stats"] });
 }
 
+/**
+ * Pause and resume apply immediately and reconcile afterwards.
+ *
+ * Pausing a timer is the most direct manipulation in the app, and it used to
+ * sit behind a full round-trip: the button greyed out, the icon didn't change,
+ * and the clock kept counting until the server answered. Past NN/g's 0.1s
+ * threshold the user stops believing they caused the effect.
+ *
+ * The elapsed value has to be advanced by hand here, not just the status.
+ * useLiveElapsed re-anchors whenever elapsed_seconds or status changes, so
+ * writing `paused` while leaving the server's last elapsed value in place
+ * would freeze the clock at that stale number — the display would visibly jump
+ * *backwards* on pause. dataUpdatedAt tells us how long ago that value was
+ * true, which is the same anchoring the hook itself uses.
+ */
 export function useTimerAction() {
   const qc = useQueryClient();
   return useMutation({
     meta: { errorTitle: "Couldn't update the timer" },
-    mutationFn: (args: { id: number; action: "pause" | "resume" | "stop" }) =>
+    mutationFn: (args: { id: number; action: TimerActionName }) =>
       api.post<Session>(`/timer/${args.id}/${args.action}`),
-    onSuccess: () => invalidateAfterTimerChange(qc),
+
+    onMutate: async ({ action }) => {
+      if (action === "stop") return { previous: null, skipped: true };
+      await qc.cancelQueries({ queryKey: ["timer", "active"] });
+
+      const state = qc.getQueryState<Session | null>(["timer", "active"]);
+      const previous = state?.data ?? null;
+      if (previous) {
+        const drift =
+          previous.status === "running"
+            ? Math.floor((Date.now() - (state?.dataUpdatedAt ?? Date.now())) / 1000)
+            : 0;
+        const next: Session = {
+          ...previous,
+          status: action === "pause" ? "paused" : "running",
+          elapsed_seconds: previous.elapsed_seconds + drift,
+        };
+        qc.setQueryData<Session>(["timer", "active"], next);
+      }
+      return { previous, skipped: false };
+    },
+
+    onError: (_error, _vars, onMutateResult) => {
+      if (onMutateResult && !onMutateResult.skipped) {
+        qc.setQueryData(["timer", "active"], onMutateResult.previous);
+      }
+    },
+
+    onSuccess: (session, vars) => {
+      // The server's own numbers win once they land — but only for pause and
+      // resume. Clearing the active timer here on stop would re-render
+      // TimerScreen into its <Navigate to="/"> fallback in the same tick the
+      // mutation resolves, beating the view's own navigate to the project it
+      // was timing. The invalidation in onSettled clears it a round-trip
+      // later, by which point the view has already left.
+      if (vars.action !== "stop") {
+        qc.setQueryData<Session>(["timer", "active"], session);
+      }
+    },
+
+    onSettled: (_data, _error, vars) => invalidateAfterTimerChange(qc, vars.action),
+  });
+}
+
+/**
+ * Throw a session away instead of logging it — the escape hatch for a timer
+ * started by accident. Deleting works whatever state it is in, so there is no
+ * need to stop it first.
+ */
+export function useDiscardTimer() {
+  const qc = useQueryClient();
+  return useMutation({
+    meta: { errorTitle: "Couldn't discard the timer" },
+    mutationFn: (id: number) => api.del<void>(`/sessions/${id}`),
+    onSuccess: () => {
+      qc.setQueryData(["timer", "active"], null);
+    },
+    onSettled: () => invalidateAfterTimerChange(qc, "stop"),
   });
 }
 
