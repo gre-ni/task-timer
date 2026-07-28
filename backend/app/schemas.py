@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Annotated, Literal, Optional
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
@@ -113,6 +113,32 @@ class PaletteColor(BaseModel):
     key: str
     label: str
     hex: str
+
+
+# ----- Stats -----
+class DayBucket(BaseModel):
+    date: date
+    seconds: int
+
+
+class ProjectTotal(BaseModel):
+    id: Optional[int]
+    name: str
+    color: str
+    icon: str
+    seconds: int
+
+
+class StatsOut(BaseModel):
+    """Contiguous day buckets plus the headline figures, oldest day first."""
+    days: list[DayBucket]
+    week_seconds: int
+    month_seconds: int
+    total_seconds: int
+    current_streak: int
+    longest_streak: int
+    best_day_seconds: int
+    projects: list[ProjectTotal]
 
 
 class ProjectIcon(BaseModel):

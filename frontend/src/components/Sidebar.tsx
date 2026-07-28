@@ -24,6 +24,7 @@ export function Sidebar() {
   const { quickStart, isStarting } = useQuickStart();
 
   const onDirectory = location.pathname === "/";
+  const onStats = location.pathname === "/stats";
 
   return (
     <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r border-line bg-canvas h-screen sticky top-0">
@@ -44,7 +45,7 @@ export function Sidebar() {
         </button>
       </div>
 
-      <nav className="px-3 pb-2">
+      <nav className="px-3 pb-2 space-y-0.5">
         <Link
           to="/"
           className={`flex items-center gap-2.5 rounded-lg px-3 h-9 text-sm transition-colors ${
@@ -52,6 +53,14 @@ export function Sidebar() {
           }`}
         >
           All projects
+        </Link>
+        <Link
+          to="/stats"
+          className={`flex items-center gap-2.5 rounded-lg px-3 h-9 text-sm transition-colors ${
+            onStats ? "bg-ink/[0.06] font-medium" : "text-muted hover:bg-ink/[0.04]"
+          }`}
+        >
+          Accumulated
         </Link>
       </nav>
 

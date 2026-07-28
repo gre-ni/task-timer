@@ -132,3 +132,73 @@ def test_session_edit_and_delete(client):
 
     assert client.delete(f"/sessions/{sid}").status_code == 204
     assert client.get(f"/projects/{pid}").json()["total_seconds"] == 0
+
+
+def test_stats_buckets_streaks_and_ranking(client):
+    """Day bucketing, streak counting, and per-project ranking."""
+    from datetime import datetime, timedelta, timezone
+
+    a = client.post("/projects", json={"name": "Alpha"}).json()["id"]
+    b = client.post("/projects", json={"name": "Beta"}).json()["id"]
+
+    now = datetime.now(timezone.utc)
+
+    def log(project, days_ago, seconds):
+        start = now - timedelta(days=days_ago)
+        client.post("/sessions", json={
+            "project_id": project,
+            "duration_seconds": seconds,
+            "start_time": start.isoformat(),
+        })
+
+    # A three-day run ending today, plus an older isolated day.
+    log(a, 0, 600)
+    log(a, 1, 300)
+    log(b, 2, 1200)
+    log(b, 9, 100)
+
+    r = client.get("/stats", params={"days": 30})
+    assert r.status_code == 200
+    s = r.json()
+
+    assert len(s["days"]) == 30
+    assert s["days"][0]["date"] < s["days"][-1]["date"], "oldest day first"
+    assert s["total_seconds"] == 2200
+    assert s["current_streak"] == 3, "today + the two days before it"
+    assert s["longest_streak"] == 3
+    assert s["best_day_seconds"] == 1200
+
+    # Ranked by time, descending.
+    assert [p["seconds"] for p in s["projects"]] == [1300, 900]
+    assert s["projects"][0]["name"] == "Beta"
+
+    # The isolated day is inside the window but outside the streak.
+    non_zero = [d for d in s["days"] if d["seconds"] > 0]
+    assert len(non_zero) == 4
+
+    # A 7-day window excludes the 9-days-ago session.
+    assert s["week_seconds"] == 2100
+
+
+def test_stats_buckets_by_client_timezone(client):
+    """A session at 00:30 local is the previous UTC day; it must not shift."""
+    from datetime import datetime, timedelta, timezone
+
+    pid = client.post("/projects", json={"name": "Late night"}).json()["id"]
+    # 00:30 at UTC+2 == 22:30 UTC the day before.
+    local = datetime.now(timezone(timedelta(hours=2))).replace(
+        hour=0, minute=30, second=0, microsecond=0
+    )
+    client.post("/sessions", json={
+        "project_id": pid,
+        "duration_seconds": 600,
+        "start_time": local.isoformat(),
+    })
+
+    utc_view = client.get("/stats", params={"days": 5, "tz_offset": 0}).json()
+    local_view = client.get("/stats", params={"days": 5, "tz_offset": 120}).json()
+
+    utc_day = next(d["date"] for d in utc_view["days"] if d["seconds"] > 0)
+    local_day = next(d["date"] for d in local_view["days"] if d["seconds"] > 0)
+    assert local_day > utc_day, "the local bucket is a day later than the UTC one"
+    assert local_day == local.date().isoformat()

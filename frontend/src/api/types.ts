@@ -37,3 +37,27 @@ export interface Meta {
   };
   auth_required: boolean;
 }
+
+export interface DayBucket {
+  date: string; // local calendar day, "YYYY-MM-DD"
+  seconds: number;
+}
+
+export interface ProjectTotal {
+  id: number | null;
+  name: string;
+  color: string;
+  icon: string;
+  seconds: number;
+}
+
+export interface Stats {
+  days: DayBucket[]; // contiguous, oldest first
+  week_seconds: number;
+  month_seconds: number;
+  total_seconds: number;
+  current_streak: number;
+  longest_streak: number;
+  best_day_seconds: number;
+  projects: ProjectTotal[];
+}

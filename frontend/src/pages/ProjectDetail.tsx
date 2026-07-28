@@ -8,6 +8,7 @@ import {
   useProject,
   useProjectSessions,
   useStartTimer,
+  useStats,
   useUpdateSession,
 } from "../api/hooks";
 import type { Session } from "../api/types";
@@ -16,6 +17,7 @@ import { DurationModal } from "../components/DurationModal";
 import { EditProjectModal } from "../components/EditProjectModal";
 import { BackIcon, ClockIcon, EditIcon, PlusIcon, TrashIcon } from "../components/Icons";
 import { SessionDayGroup } from "../components/SessionDayGroup";
+import { WeeklyBars } from "../components/charts/WeeklyBars";
 import { projectIcon } from "../components/projectIcons";
 import { swatch } from "../theme/palette";
 import { groupSessionsByDay } from "../utils/sessions";
@@ -28,6 +30,7 @@ export function ProjectDetail() {
 
   const { data: project, isLoading } = useProject(projectId);
   const { data: sessions } = useProjectSessions(projectId);
+  const { data: stats } = useStats({ days: 84, projectId });
   const startTimer = useStartTimer();
   const addManual = useAddManualSession();
   const updateSession = useUpdateSession();
@@ -111,7 +114,23 @@ export function ProjectDetail() {
                 {project.session_count === 1 ? "" : "s"}
               </span>
             </div>
+            {stats && (
+              <div className="mt-1 text-[13px] text-muted tnum">
+                {formatTotal(stats.month_seconds)} this month
+                {stats.current_streak > 0 && (
+                  <> · {stats.current_streak}-day streak</>
+                )}
+              </div>
+            )}
           </div>
+          {stats && stats.days.length > 0 && (
+            <div className="hidden sm:block w-48 shrink-0 self-end">
+              <div className="text-[11px] uppercase tracking-wider text-faint mb-1.5">
+                Last 12 weeks
+              </div>
+              <WeeklyBars days={stats.days} weeks={12} height={40} />
+            </div>
+          )}
           <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={() => setEditProject(true)}

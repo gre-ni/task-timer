@@ -5,7 +5,14 @@ import {
 } from "@tanstack/react-query";
 
 import { api } from "./client";
-import type { Meta, Project, ProjectSort, Session, TimerKind } from "./types";
+import type {
+  Meta,
+  Project,
+  ProjectSort,
+  Session,
+  Stats,
+  TimerKind,
+} from "./types";
 
 // ---- Meta ----
 export function useMeta() {
@@ -94,6 +101,7 @@ export function useAddManualSession() {
       qc.invalidateQueries({ queryKey: ["sessions", vars.project_id] });
       qc.invalidateQueries({ queryKey: ["projects"] });
       qc.invalidateQueries({ queryKey: ["project", vars.project_id] });
+      qc.invalidateQueries({ queryKey: ["stats"] });
     },
   });
 }
@@ -114,6 +122,7 @@ export function useUpdateSession() {
       qc.invalidateQueries({ queryKey: ["sessions"] });
       qc.invalidateQueries({ queryKey: ["projects"] });
       qc.invalidateQueries({ queryKey: ["project"] });
+      qc.invalidateQueries({ queryKey: ["stats"] });
     },
   });
 }
@@ -126,6 +135,7 @@ export function useDeleteSession() {
       qc.invalidateQueries({ queryKey: ["sessions"] });
       qc.invalidateQueries({ queryKey: ["projects"] });
       qc.invalidateQueries({ queryKey: ["project"] });
+      qc.invalidateQueries({ queryKey: ["stats"] });
     },
   });
 }
@@ -152,6 +162,7 @@ function invalidateAfterTimerChange(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: ["projects"] });
   qc.invalidateQueries({ queryKey: ["project"] });
   qc.invalidateQueries({ queryKey: ["sessions"] });
+  qc.invalidateQueries({ queryKey: ["stats"] });
 }
 
 export function useTimerAction() {
@@ -160,5 +171,21 @@ export function useTimerAction() {
     mutationFn: (args: { id: number; action: "pause" | "resume" | "stop" }) =>
       api.post<Session>(`/timer/${args.id}/${args.action}`),
     onSuccess: () => invalidateAfterTimerChange(qc),
+  });
+}
+
+// ---- Stats ----
+export function useStats(opts: { days?: number; projectId?: number } = {}) {
+  // The server buckets by calendar day, which only exists relative to a zone.
+  const tzOffset = -new Date().getTimezoneOffset();
+  const params = new URLSearchParams({
+    days: String(opts.days ?? 371),
+    tz_offset: String(tzOffset),
+  });
+  if (opts.projectId != null) params.set("project_id", String(opts.projectId));
+
+  return useQuery({
+    queryKey: ["stats", opts.days ?? 371, opts.projectId ?? null, tzOffset],
+    queryFn: () => api.get<Stats>(`/stats?${params.toString()}`),
   });
 }

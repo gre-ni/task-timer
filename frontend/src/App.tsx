@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { ProjectDetail } from "./pages/ProjectDetail";
 import { ProjectDirectory } from "./pages/ProjectDirectory";
+import { Stats } from "./pages/Stats";
 import { StartTimer } from "./pages/StartTimer";
 import { TimerScreen } from "./pages/TimerScreen";
 import { useTimerTitle } from "./hooks/useTimerTitle";
@@ -27,6 +28,14 @@ export function App() {
         element={
           <Shell>
             <ProjectDirectory />
+          </Shell>
+        }
+      />
+      <Route
+        path="/stats"
+        element={
+          <Shell>
+            <Stats />
           </Shell>
         }
       />
