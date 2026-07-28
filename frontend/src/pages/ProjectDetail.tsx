@@ -17,6 +17,7 @@ import { DurationModal } from "../components/DurationModal";
 import { EditProjectModal } from "../components/EditProjectModal";
 import { BackIcon, ClockIcon, EditIcon, PlusIcon, TrashIcon } from "../components/Icons";
 import { SessionDayGroup } from "../components/SessionDayGroup";
+import { toast } from "../components/Toast";
 import { WeeklyBars } from "../components/charts/WeeklyBars";
 import { projectIcon } from "../components/projectIcons";
 import { swatch } from "../theme/palette";
@@ -68,7 +69,11 @@ export function ProjectDetail() {
   const Glyph = projectIcon(project.icon);
 
   async function startForProject() {
-    await startTimer.mutateAsync({ project_id: projectId, kind: "stopwatch" });
+    try {
+      await startTimer.mutateAsync({ project_id: projectId, kind: "stopwatch" });
+    } catch {
+      return; // reported by the mutation cache; don't navigate to a dead screen
+    }
     navigate("/timer");
   }
 
@@ -215,13 +220,16 @@ export function ProjectDetail() {
         onClose={() => setAddTime(false)}
         title="Add time"
         submitLabel="Add time"
-        onSubmit={(seconds, note) =>
-          addManual.mutateAsync({
+        onSubmit={async (seconds, note) => {
+          await addManual.mutateAsync({
             project_id: projectId,
             duration_seconds: seconds,
             note: note || null,
-          })
-        }
+          });
+          toast({
+            title: `${formatTotal(seconds)} added to ${project!.name}`,
+          });
+        }}
       />
 
       {editing && (
@@ -232,12 +240,13 @@ export function ProjectDetail() {
           submitLabel="Save"
           initialSeconds={editing.elapsed_seconds}
           initialNote={editing.note ?? ""}
-          onSubmit={(seconds, note) =>
-            updateSession.mutateAsync({
+          onSubmit={async (seconds, note) => {
+            await updateSession.mutateAsync({
               id: editing.id,
               body: { duration_seconds: seconds, note: note || null },
-            })
-          }
+            });
+            toast({ title: `Session updated to ${formatTotal(seconds)}` });
+          }}
         />
       )}
     </div>

@@ -7,6 +7,7 @@ import { ColorPicker } from "./ColorPicker";
 import { Field, TextArea, TextInput } from "./Field";
 import { IconPicker } from "./IconPicker";
 import { Modal } from "./Modal";
+import { toast } from "./Toast";
 import { DEFAULT_ICON_KEY } from "./projectIcons";
 
 export function ProjectFormModal({
@@ -40,14 +41,20 @@ export function ProjectFormModal({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    const project = await create.mutateAsync({
-      name: name.trim(),
-      color,
-      icon,
-      description: description.trim() || null,
-    });
-    onCreated?.(project);
-    close();
+    try {
+      const project = await create.mutateAsync({
+        name: name.trim(),
+        color,
+        icon,
+        description: description.trim() || null,
+      });
+      toast({ title: `${project.name} created` });
+      onCreated?.(project);
+      close();
+    } catch {
+      // Reported by the mutation cache; hold the dialog open so the form the
+      // user filled in survives and Create can be pressed again.
+    }
   };
 
   return (

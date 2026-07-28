@@ -80,18 +80,30 @@ export function StartTimer() {
 
   async function startStopwatch() {
     const projectId = chosen?.project?.id ?? null;
-    await start.mutateAsync({ project_id: projectId, kind: "stopwatch" });
+    try {
+      await start.mutateAsync({ project_id: projectId, kind: "stopwatch" });
+    } catch {
+      return; // reported by the mutation cache; don't navigate to a dead screen
+    }
     navigate("/timer");
   }
 
   async function startPomodoro() {
     const projectId = chosen?.project?.id ?? null;
     pomodoro.begin(cfg, projectId);
-    const session = await start.mutateAsync({
-      project_id: projectId,
-      kind: "pomodoro",
-    });
-    pomodoro.setSession(session.id);
+    try {
+      const session = await start.mutateAsync({
+        project_id: projectId,
+        kind: "pomodoro",
+      });
+      pomodoro.setSession(session.id);
+    } catch {
+      // begin() already put the store into a running state. Leaving it there
+      // after a failed start would strand the app believing in a pomodoro that
+      // has no session behind it, and TimerScreen would render the wrong view.
+      pomodoro.reset();
+      return;
+    }
     navigate("/timer");
   }
 

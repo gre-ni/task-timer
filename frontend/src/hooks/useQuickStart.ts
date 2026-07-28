@@ -21,7 +21,13 @@ export function useQuickStart() {
       // Starting a stopwatch ends any pomodoro the store still believes in,
       // otherwise TimerScreen's break fallback would show the wrong view.
       resetPomodoro();
-      await start.mutateAsync({ project_id: projectId, kind: "stopwatch" });
+      try {
+        await start.mutateAsync({ project_id: projectId, kind: "stopwatch" });
+      } catch {
+        // Reported by the mutation cache. Staying put is the right outcome —
+        // navigating to /timer with no running timer would show an empty screen.
+        return;
+      }
       navigate("/timer");
     },
     [navigate, resetPomodoro, start]

@@ -7,6 +7,7 @@ import { ColorPicker } from "./ColorPicker";
 import { Field, TextArea, TextInput } from "./Field";
 import { IconPicker } from "./IconPicker";
 import { Modal } from "./Modal";
+import { toast } from "./Toast";
 
 export function EditProjectModal({
   project,
@@ -26,13 +27,18 @@ export function EditProjectModal({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    await update.mutateAsync({
-      name: name.trim(),
-      color,
-      icon,
-      description: description.trim() || null,
-    });
-    onClose();
+    try {
+      await update.mutateAsync({
+        name: name.trim(),
+        color,
+        icon,
+        description: description.trim() || null,
+      });
+      toast({ title: "Project saved" });
+      onClose();
+    } catch {
+      // Reported by the mutation cache; keep the edits on screen to retry.
+    }
   };
 
   return (

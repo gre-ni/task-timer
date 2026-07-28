@@ -47,6 +47,7 @@ export function useProject(id: number | undefined) {
 export function useCreateProject() {
   const qc = useQueryClient();
   return useMutation({
+    meta: { errorTitle: "Couldn't create the project" },
     mutationFn: (body: {
       name: string;
       color: string;
@@ -60,6 +61,7 @@ export function useCreateProject() {
 export function useUpdateProject(id: number) {
   const qc = useQueryClient();
   return useMutation({
+    meta: { errorTitle: "Couldn't save the project" },
     mutationFn: (
       body: Partial<Pick<Project, "name" | "color" | "icon" | "description" | "archived">>
     ) =>
@@ -74,6 +76,7 @@ export function useUpdateProject(id: number) {
 export function useDeleteProject() {
   const qc = useQueryClient();
   return useMutation({
+    meta: { errorTitle: "Couldn't delete the project" },
     mutationFn: (id: number) => api.del<void>(`/projects/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["projects"] }),
   });
@@ -91,6 +94,7 @@ export function useProjectSessions(projectId: number | undefined) {
 export function useAddManualSession() {
   const qc = useQueryClient();
   return useMutation({
+    meta: { errorTitle: "Couldn't add that time" },
     mutationFn: (body: {
       project_id: number | null;
       duration_seconds: number;
@@ -109,6 +113,7 @@ export function useAddManualSession() {
 export function useUpdateSession() {
   const qc = useQueryClient();
   return useMutation({
+    meta: { errorTitle: "Couldn't save the session" },
     mutationFn: (args: {
       id: number;
       body: {
@@ -130,6 +135,7 @@ export function useUpdateSession() {
 export function useDeleteSession() {
   const qc = useQueryClient();
   return useMutation({
+    meta: { errorTitle: "Couldn't delete the session" },
     mutationFn: (id: number) => api.del<void>(`/sessions/${id}`),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["sessions"] });
@@ -151,6 +157,7 @@ export function useActiveTimer() {
 export function useStartTimer() {
   const qc = useQueryClient();
   return useMutation({
+    meta: { errorTitle: "Couldn't start the timer" },
     mutationFn: (body: { project_id: number | null; kind: TimerKind }) =>
       api.post<Session>("/timer/start", body),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["timer", "active"] }),
@@ -168,6 +175,7 @@ function invalidateAfterTimerChange(qc: ReturnType<typeof useQueryClient>) {
 export function useTimerAction() {
   const qc = useQueryClient();
   return useMutation({
+    meta: { errorTitle: "Couldn't update the timer" },
     mutationFn: (args: { id: number; action: "pause" | "resume" | "stop" }) =>
       api.post<Session>(`/timer/${args.id}/${args.action}`),
     onSuccess: () => invalidateAfterTimerChange(qc),

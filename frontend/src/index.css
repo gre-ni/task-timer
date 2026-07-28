@@ -15,6 +15,18 @@
   --faint: #77726a; /* 4.6:1  — tertiary text, still readable */
   --primary: #232019;
   --primary-fg: #fbfaf8;
+  /* Reserved for destructive actions and error state — never a decorative hue.
+     5.4:1 on --surface; the on-ink step is 8.9:1 for toasts. */
+  --danger: #b4453c;
+  --danger-on-ink: #f2a9a2;
+  /* The focus indicator's colour is a variable so dark surfaces can invert it.
+     A single hardcoded --ink outline is invisible on an ink-coloured toast. */
+  --focus: var(--ink);
+}
+
+/* Any ink-filled surface flips the focus indicator to the light token. */
+.on-ink {
+  --focus: var(--canvas);
 }
 
 * {
@@ -51,7 +63,7 @@ body {
 /* One focus indicator for the whole app. Previously three different
    near-invisible values (1.35:1–1.70:1) and most raw <button>s had none. */
 :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
   border-radius: inherit;
 }

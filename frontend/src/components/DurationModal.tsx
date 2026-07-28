@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Button } from "./Button";
-import { Field, Label, TextArea, TextInput } from "./Field";
+import { Field, TextArea, TextInput } from "./Field";
 import { Modal } from "./Modal";
 
 /** Add or edit a duration (hours + minutes) with an optional note. */
@@ -48,6 +48,10 @@ export function DurationModal({
     try {
       await onSubmit(totalSeconds, note.trim());
       onClose();
+    } catch {
+      // The mutation cache reports the failure as a toast. Keep the dialog
+      // open with the user's values intact so Save can simply be pressed
+      // again — closing here would silently discard what they typed.
     } finally {
       setSaving(false);
     }
@@ -58,26 +62,28 @@ export function DurationModal({
       <form onSubmit={submit} className="space-y-5">
         <div className="flex gap-3">
           <div className="flex-1">
-            <Label>Hours</Label>
-            <TextInput
-              type="number"
-              min={0}
-              max={99}
-              value={hours}
-              onChange={(e) => setHours(Math.max(0, Number(e.target.value)))}
-            />
+            <Field label="Hours">
+              <TextInput
+                type="number"
+                min={0}
+                max={99}
+                value={hours}
+                onChange={(e) => setHours(Math.max(0, Number(e.target.value)))}
+              />
+            </Field>
           </div>
           <div className="flex-1">
-            <Label>Minutes</Label>
-            <TextInput
-              type="number"
-              min={0}
-              max={59}
-              value={minutes}
-              onChange={(e) =>
-                setMinutes(Math.min(59, Math.max(0, Number(e.target.value))))
-              }
-            />
+            <Field label="Minutes">
+              <TextInput
+                type="number"
+                min={0}
+                max={59}
+                value={minutes}
+                onChange={(e) =>
+                  setMinutes(Math.min(59, Math.max(0, Number(e.target.value))))
+                }
+              />
+            </Field>
           </div>
         </div>
         <Field label="Note (optional)">
