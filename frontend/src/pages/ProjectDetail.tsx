@@ -13,16 +13,28 @@ import {
 } from "../api/hooks";
 import type { Session } from "../api/types";
 import { Button } from "../components/Button";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { DurationModal } from "../components/DurationModal";
 import { EditProjectModal } from "../components/EditProjectModal";
-import { BackIcon, ClockIcon, EditIcon, PlusIcon, TrashIcon } from "../components/Icons";
+import {
+  BackIcon,
+  ClockIcon,
+  EditIcon,
+  MoreIcon,
+  PlusIcon,
+  TrashIcon,
+} from "../components/Icons";
+import { Menu, MenuItem, MenuSeparator } from "../components/Menu";
 import { SessionDayGroup } from "../components/SessionDayGroup";
 import { toast } from "../components/Toast";
 import { WeeklyBars } from "../components/charts/WeeklyBars";
 import { projectIcon } from "../components/projectIcons";
 import { swatch } from "../theme/palette";
 import { groupSessionsByDay } from "../utils/sessions";
-import { formatTotal } from "../utils/time";
+import { formatDuration, formatTotal } from "../utils/time";
+
+/** Past this much logged time, deleting a project asks for its name. */
+const TYPE_TO_CONFIRM_SECONDS = 10 * 3600;
 
 export function ProjectDetail() {
   const { id } = useParams();
@@ -36,9 +48,11 @@ export function ProjectDetail() {
   const addManual = useAddManualSession();
   const updateSession = useUpdateSession();
   const deleteSession = useDeleteSession();
+  const restoreSession = useAddManualSession();
   const deleteProject = useDeleteProject();
 
   const [editProject, setEditProject] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [addTime, setAddTime] = useState(false);
   const [editing, setEditing] = useState<Session | null>(null);
   // Days the user has explicitly toggled; everything else uses the default
@@ -78,9 +92,37 @@ export function ProjectDetail() {
   }
 
   async function removeProject() {
-    if (!confirm(`Delete “${project!.name}” and all its sessions?`)) return;
-    await deleteProject.mutateAsync(projectId);
+    try {
+      await deleteProject.mutateAsync(projectId);
+    } catch {
+      return; // reported by the mutation cache; stay on the page
+    }
+    setConfirmDelete(false);
+    toast({ title: `${project!.name} deleted` });
     navigate("/");
+  }
+
+  /**
+   * No confirmation — the row goes immediately and Undo carries the risk.
+   * Restoring re-creates the session from its own values, so it comes back
+   * with the same duration, start time, note and kind but a new id.
+   */
+  function removeSession(session: Session) {
+    deleteSession.mutate(session.id);
+    toast({
+      title: `${formatDuration(session.elapsed_seconds)} session deleted`,
+      action: {
+        label: "Undo",
+        onClick: () =>
+          restoreSession.mutate({
+            project_id: session.project_id,
+            duration_seconds: session.elapsed_seconds,
+            start_time: session.start_time,
+            note: session.note,
+            kind: session.kind,
+          }),
+      },
+    });
   }
 
   return (
@@ -136,23 +178,36 @@ export function ProjectDetail() {
               <WeeklyBars days={stats.days} weeks={12} height={40} />
             </div>
           )}
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              onClick={() => setEditProject(true)}
-              className="p-2.5 rounded-xl text-ink/60 hover:bg-ink/5 hover:text-ink transition-colors"
-              title="Edit project"
-              aria-label="Edit project"
+          {/* Edit and Delete used to sit 8px apart, which is how a misclick
+              destroys a project and every hour under it. Delete now lives
+              behind the overflow, last and in the danger tone. */}
+          <div className="shrink-0">
+            <Menu
+              label="Project actions"
+              trigger={
+                <button
+                  aria-label="Project actions"
+                  className="p-2.5 rounded-xl text-ink/60 hover:bg-ink/5 hover:text-ink transition-colors"
+                >
+                  <MoreIcon width={18} height={18} />
+                </button>
+              }
             >
-              <EditIcon width={18} height={18} />
-            </button>
-            <button
-              onClick={removeProject}
-              className="p-2.5 rounded-xl text-ink/60 hover:bg-[#B4453C]/10 hover:text-[#B4453C] transition-colors"
-              title="Delete project"
-              aria-label="Delete project"
-            >
-              <TrashIcon width={18} height={18} />
-            </button>
+              <MenuItem
+                icon={<EditIcon width={16} />}
+                onSelect={() => setEditProject(true)}
+              >
+                Edit project
+              </MenuItem>
+              <MenuSeparator />
+              <MenuItem
+                icon={<TrashIcon width={16} />}
+                tone="danger"
+                onSelect={() => setConfirmDelete(true)}
+              >
+                Delete project
+              </MenuItem>
+            </Menu>
           </div>
         </div>
 
@@ -195,10 +250,7 @@ export function ProjectDetail() {
                   }))
                 }
                 onEditSession={setEditing}
-                onDeleteSession={(session) => {
-                  if (confirm("Delete this session?"))
-                    deleteSession.mutate(session.id);
-                }}
+                onDeleteSession={removeSession}
               />
             ))}
           </div>
@@ -213,6 +265,39 @@ export function ProjectDetail() {
         project={project}
         open={editProject}
         onClose={() => setEditProject(false)}
+      />
+
+      {/* State the loss in numbers rather than "are you sure?" — the whole
+          point of the app is the hours, so name how many are about to go.
+          Past ten hours it asks for the name to be typed: at that size this is
+          the most destructive thing the app can do. */}
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title={`Delete “${project.name}”?`}
+        description={
+          <>
+            This also deletes{" "}
+            <strong className="text-ink font-semibold">
+              {project.session_count} session
+              {project.session_count === 1 ? "" : "s"}
+            </strong>{" "}
+            and{" "}
+            <strong className="text-ink font-semibold tnum">
+              {formatTotal(project.total_seconds)}
+            </strong>{" "}
+            of logged time. This cannot be undone.
+          </>
+        }
+        confirmLabel="Delete project"
+        confirmPhrase={
+          project.total_seconds >= TYPE_TO_CONFIRM_SECONDS
+            ? project.name
+            : undefined
+        }
+        tone="danger"
+        busy={deleteProject.isPending}
+        onConfirm={removeProject}
       />
 
       <DurationModal

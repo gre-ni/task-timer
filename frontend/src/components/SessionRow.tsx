@@ -31,14 +31,17 @@ export function SessionRow({
             <span className="ml-2 text-[12px] text-faint">· pomodoro</span>
           )}
           {live && (
-            <span className="ml-2 text-[12px] text-[#B4453C]">· running</span>
+            <span className="ml-2 text-[12px] text-danger">· running</span>
           )}
         </div>
         {session.note && (
           <div className="text-[13px] text-ink/70 truncate">{session.note}</div>
         )}
       </div>
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* focus-within matters as much as hover: without it a keyboard user
+          tabs into controls rendered at zero opacity, which fails 2.4.7 more
+          thoroughly than having no focus style at all. */}
+      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
         <button
           onClick={onEdit}
           disabled={live}
@@ -50,7 +53,7 @@ export function SessionRow({
         </button>
         <button
           onClick={onDelete}
-          className="p-2 [@media(hover:none)]:p-3 rounded-lg text-muted hover:bg-[#B4453C]/10 hover:text-[#B4453C] transition-colors"
+          className="p-2 [@media(hover:none)]:p-3 rounded-lg text-muted hover:bg-danger/10 hover:text-danger transition-colors"
           title="Delete"
           aria-label="Delete session"
         >
