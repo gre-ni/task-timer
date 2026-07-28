@@ -57,8 +57,17 @@ export function ProjectFormModal({
     }
   };
 
+  // Cancel is a deliberate discard and closes straight away; the × and the
+  // backdrop are the accidental exits, so those ask first (NN/g, Cancel vs
+  // Close). Colour and icon count as work — the user picked them.
+  const dirty =
+    name.trim() !== "" ||
+    description.trim() !== "" ||
+    color !== "sky" ||
+    icon !== DEFAULT_ICON_KEY;
+
   return (
-    <Modal open={open} onClose={close} title="New project">
+    <Modal open={open} onClose={close} title="New project" dirty={dirty}>
       <form onSubmit={submit} className="space-y-5">
         <Field label="Name">
           <TextInput

@@ -1,6 +1,12 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "outline" | "ghost" | "subtle" | "danger";
+type Variant =
+  | "primary"
+  | "outline"
+  | "ghost"
+  | "subtle"
+  | "danger"
+  | "danger-solid";
 type Size = "sm" | "md" | "lg";
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -19,7 +25,10 @@ const variants: Record<Variant, string> = {
   outline: "bg-transparent text-ink border border-line-strong hover:bg-ink/5 hover:border-ink",
   ghost: "bg-transparent text-ink hover:bg-ink/5",
   subtle: "bg-ink/[0.055] text-ink hover:bg-ink/10",
-  danger: "bg-transparent text-[#B4453C] hover:bg-[#B4453C]/10",
+  danger: "bg-transparent text-danger hover:bg-danger/10",
+  // The committing button in a destructive confirmation. Filled so it reads as
+  // the consequential option at a glance; 5.2:1 for its label.
+  "danger-solid": "bg-danger text-primary-fg hover:bg-danger-hover",
 };
 
 const sizes: Record<Size, string> = {

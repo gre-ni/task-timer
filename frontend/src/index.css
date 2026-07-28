@@ -18,6 +18,7 @@
   /* Reserved for destructive actions and error state — never a decorative hue.
      5.4:1 on --surface; the on-ink step is 8.9:1 for toasts. */
   --danger: #b4453c;
+  --danger-hover: #9e3a32;
   --danger-on-ink: #f2a9a2;
   /* The focus indicator's colour is a variable so dark surfaces can invert it.
      A single hardcoded --ink outline is invisible on an ink-coloured toast. */

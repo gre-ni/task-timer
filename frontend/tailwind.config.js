@@ -15,6 +15,7 @@ export default {
         primary: "var(--primary)",
         "primary-fg": "var(--primary-fg)",
         danger: "var(--danger)",
+        "danger-hover": "var(--danger-hover)",
         "danger-on-ink": "var(--danger-on-ink)",
       },
       fontFamily: {
@@ -51,11 +52,34 @@ export default {
           from: { opacity: "1" },
           to: { opacity: "0", transform: "translateY(4px)" },
         },
+        "overlay-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
+        "overlay-out": {
+          from: { opacity: "1" },
+          to: { opacity: "0" },
+        },
+        // The centring translate has to be carried through every frame —
+        // animating `transform` would otherwise drop it and the dialog would
+        // fly in from the bottom-right corner.
+        "dialog-in": {
+          from: { opacity: "0", transform: "translate(-50%, -48%) scale(0.97)" },
+          to: { opacity: "1", transform: "translate(-50%, -50%) scale(1)" },
+        },
+        "dialog-out": {
+          from: { opacity: "1", transform: "translate(-50%, -50%) scale(1)" },
+          to: { opacity: "0", transform: "translate(-50%, -49%) scale(0.98)" },
+        },
       },
       animation: {
         "fade-in": "fade-in 0.25s ease both",
         "toast-in": "toast-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both",
         "toast-out": "toast-out 0.15s ease both",
+        "overlay-in": "overlay-in 0.18s ease both",
+        "overlay-out": "overlay-out 0.14s ease both",
+        "dialog-in": "dialog-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both",
+        "dialog-out": "dialog-out 0.14s ease both",
       },
     },
   },

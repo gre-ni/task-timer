@@ -40,6 +40,8 @@ export function DurationModal({
   }, [open, initialSeconds, initialNote]);
 
   const totalSeconds = hours * 3600 + minutes * 60;
+  const dirty =
+    totalSeconds !== initialSeconds || note.trim() !== initialNote.trim();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +60,7 @@ export function DurationModal({
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={title}>
+    <Modal open={open} onClose={onClose} title={title} dirty={dirty}>
       <form onSubmit={submit} className="space-y-5">
         <div className="flex gap-3">
           <div className="flex-1">

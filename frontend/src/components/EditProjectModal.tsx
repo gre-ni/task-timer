@@ -41,8 +41,14 @@ export function EditProjectModal({
     }
   };
 
+  const dirty =
+    name !== project.name ||
+    color !== project.color ||
+    icon !== project.icon ||
+    description.trim() !== (project.description ?? "").trim();
+
   return (
-    <Modal open={open} onClose={onClose} title="Edit project">
+    <Modal open={open} onClose={onClose} title="Edit project" dirty={dirty}>
       <form onSubmit={submit} className="space-y-5">
         <Field label="Name">
           <TextInput
