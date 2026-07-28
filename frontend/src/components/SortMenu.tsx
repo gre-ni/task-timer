@@ -1,16 +1,28 @@
-import { useEffect, useRef, useState } from "react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 
 import type { ProjectSort } from "../api/types";
 import { CheckIcon, ChevronDown, SortIcon } from "./Icons";
+import { menuContentClass, menuItemClass } from "./Menu";
 
-const OPTIONS: { key: ProjectSort; label: string }[] = [
-  { key: "recent", label: "Recently added" },
-  { key: "alpha", label: "Alphabetical" },
-  { key: "time_desc", label: "Most time" },
-  { key: "time_asc", label: "Least time" },
-  { key: "color", label: "By colour" },
+// `short` is what the trigger shows on narrow screens. The label shortens —
+// the value itself never disappears.
+const OPTIONS: { key: ProjectSort; label: string; short: string }[] = [
+  { key: "recent", label: "Recently added", short: "Recent" },
+  { key: "alpha", label: "Alphabetical", short: "A–Z" },
+  { key: "time_desc", label: "Most time", short: "Most" },
+  { key: "time_asc", label: "Least time", short: "Least" },
+  { key: "color", label: "By colour", short: "Colour" },
 ];
 
+/**
+ * Sorting is a single choice among five, so this is a radio group rather than
+ * a list of commands — that is what makes the current value readable to a
+ * screen reader instead of merely drawn with a tick.
+ *
+ * The trigger used to collapse to a bare ⇅ glyph below 640px, hiding the one
+ * piece of state the control exists to report, exactly where screen context is
+ * scarcest. It now always states its value.
+ */
 export function SortMenu({
   value,
   onChange,
@@ -18,48 +30,42 @@ export function SortMenu({
   value: ProjectSort;
   onChange: (v: ProjectSort) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, []);
-
   const current = OPTIONS.find((o) => o.key === value) ?? OPTIONS[0];
 
   return (
-    <div className="relative" ref={ref}>
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface pl-3 pr-2.5 h-10 text-sm hover:bg-ink/[0.02] transition-colors"
-      >
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-surface pl-3 pr-2.5 h-10 text-sm hover:bg-ink/[0.02] transition-colors">
         <SortIcon width={16} height={16} className="text-muted" />
+        <span className="sm:hidden">{current.short}</span>
         <span className="hidden sm:inline">{current.label}</span>
         <ChevronDown width={16} height={16} className="text-faint" />
-      </button>
-      {open && (
-        <div className="absolute right-0 mt-2 w-52 rounded-xl border border-line bg-surface shadow-lift p-1.5 z-20 animate-fade-in">
-          {OPTIONS.map((o) => (
-            <button
-              key={o.key}
-              onClick={() => {
-                onChange(o.key);
-                setOpen(false);
-              }}
-              className="w-full flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-ink/[0.04] transition-colors"
-            >
-              {o.label}
-              {o.key === value && (
-                <CheckIcon width={16} height={16} className="text-ink" />
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+      </DropdownMenu.Trigger>
+
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          align="end"
+          sideOffset={6}
+          className={`${menuContentClass} min-w-[13rem]`}
+        >
+          <DropdownMenu.RadioGroup
+            value={value}
+            onValueChange={(v) => onChange(v as ProjectSort)}
+          >
+            {OPTIONS.map((o) => (
+              <DropdownMenu.RadioItem
+                key={o.key}
+                value={o.key}
+                className={menuItemClass}
+              >
+                <span className="flex-1">{o.label}</span>
+                <DropdownMenu.ItemIndicator>
+                  <CheckIcon width={16} className="text-ink" />
+                </DropdownMenu.ItemIndicator>
+              </DropdownMenu.RadioItem>
+            ))}
+          </DropdownMenu.RadioGroup>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
   );
 }
