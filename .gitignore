@@ -39,3 +39,7 @@ htmlcov/
 # Agent worktrees / scratch
 .claude/worktrees/
 CLAUDE.md
+
+# Verification harness working files (sandbox DB, logs, screenshots)
+tools/verify/run/
+tools/verify/shots/
